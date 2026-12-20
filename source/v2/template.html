@@ -234,6 +234,14 @@ kbd{font:700 11px/1 var(--f-head);padding:3px 6px;border-radius:6px;border:1px s
 .sp-stats div{padding:12px 6px;border-radius:14px;background:var(--bg);border:1px solid var(--line);text-align:center}
 .sp-stats b{display:block;font:800 20px/1 var(--f-head)}
 .sp-stats span{font-size:12px;color:var(--muted)}
+.sp-star{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:16px 18px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.sp-star-t{min-width:0;flex:1 1 220px}
+.sp-star-t b{display:block;font:800 16px/1.2 var(--f-head)}
+.sp-star-t span{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.sp-star .btn{text-decoration:none}
+.sp-star .btn svg{width:18px;height:18px}
+footer a.gh{color:var(--ink);font-weight:700;text-decoration:none}
+footer a.gh:hover{text-decoration:underline}
 .sp-grid{display:grid;gap:14px;margin-top:20px}
 .sp-card{padding:18px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
 .sp-card h3{font:800 18px/1.2 var(--f-head);margin-bottom:12px}
@@ -482,6 +490,10 @@ body.theater .sp{margin-top:30px}
       </div>
     </div>
     <div class="sp-free"><b>Can't give right now? That's okay.</b><span>Telling a friend or family member about Nazara TV helps just as much.</span></div>
+    <div class="sp-star">
+      <div class="sp-star-t"><b>Star Nazara TV on GitHub</b><span>Free, takes two seconds, and helps more people find the project.</span></div>
+      <a class="btn primary" id="starBtn" href="https://github.com/hasnain0776/nazara-tv-" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span>&#9733; Star on GitHub</span></a>
+    </div>
     <p class="thanks">Thank you. Every bit counts.</p>
   </section>
 
@@ -491,7 +503,7 @@ body.theater .sp{margin-top:30px}
   <footer>
     Designed by <b>Hasnain</b> &middot; Owner of site <b>Hasnain Hassni</b><br>
     Channels are public streams from the IPTV-org directory. Nazara TV does not host any video, and some channels may go offline.<br>
-    Nazara TV v<span id="ver"></span>
+    <a class="gh" href="https://github.com/hasnain0776/nazara-tv-" target="_blank" rel="noopener noreferrer">&#9733; Star on GitHub</a> &middot; Nazara TV v<span id="ver"></span>
   </footer>
 </div>
 

@@ -1,8 +1,25 @@
+<div align="center">
+
+<img src="marketing/nazara-logo.png" alt="Nazara TV logo" width="140">
+
 # Nazara TV
 
 **Free live TV from around the world. No ads, no sign-up.**
 
-Nazara TV is a free live-TV website and Android app with 1,800+ channels from 31 countries, focused on Pakistani and Indian channels (news, drama, kids, sports, music and more).
+[![Website](https://img.shields.io/badge/Website-nazara--tv.netlify.app-00B4FF?style=for-the-badge)](https://nazara-tv.netlify.app)
+[![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Android-9A5CFF?style=for-the-badge)](#build-the-android-apk)
+[![Channels](https://img.shields.io/badge/Channels-1,800%2B-FF4F8B?style=for-the-badge)](#features)
+[![License](https://img.shields.io/badge/License-MIT-black?style=for-the-badge)](LICENSE)
+
+[Open the website](https://nazara-tv.netlify.app) · [Report an issue](../../issues) · [Star this repo](../../stargazers)
+
+</div>
+
+---
+
+## About
+
+Nazara TV is a free live-TV website and Android app with **1,800+ channels from 31 countries**, with a focus on Pakistani and Indian channels: news, drama, kids, sports, music and more. It has a Netflix-style black and red design, a big custom player and runs well on low-end phones.
 
 - Website: https://nazara-tv.netlify.app
 - Android package: `com.nazara.tv`
@@ -10,31 +27,43 @@ Nazara TV is a free live-TV website and Android app with 1,800+ channels from 31
 
 ## Features
 
-- **Fast start.** Playback begins after about 3 seconds of video, then keeps filling the buffer in the background so it does not stop on slow internet.
-- **Netflix-style design** in pure black and red with the three-triangle play logo, with a theater mode and a bigger player.
-- **31 countries** (Pakistan, India, Afghanistan, Iran, Saudi Arabia, UK, Germany, France and more) with flags and channel logos.
-- **Self-cleaning list:** channels that fail on your device are hidden for 3 days.
-- **Channel links:** share any channel with `?ch=pk:Channel Name`.
-- **Channels listed A to Z**, with category tabs (News, Drama & Entertainment, Kids, Sports, Music and more).
-- **Favorites.** Tap the heart on any channel to keep it in your Favorites row. Saved on the device.
-- **Search** and a **Random** button.
-- **Custom player** with zoom (Fit, Fill, 1.5x, 2x, 3x, pinch and pan), full screen and landscape.
-- **Slow-network friendly:** tries backup links automatically if a stream fails.
-- **Works on phone and PC**, with a two-column layout and keyboard shortcuts on desktop (Space, F, M, Z, arrows, /).
-- **Lightweight** opening screen and batched channel lists, so it runs on low-end phones.
-- **Region-locked channels** are marked and listed last.
+| | |
+|---|---|
+| **Fast start** | Playback begins after about a second of video and keeps buffering in the background. Backup streams are tried automatically. |
+| **Compact channel grid** | Two-column cards on phones with logo tiles, live viewer counts and a favorite heart. |
+| **31 countries** | Pakistan, India, Afghanistan, Iran, Saudi Arabia, UK, Germany, France and more, with flags and logos. |
+| **Self-cleaning list** | Channels that fail on your device are hidden for 3 days. Offline channels show a friendly message. |
+| **Custom player** | Theater mode, zoom (Fit, Fill, 1.5x, 2x, 3x), picture-in-picture, full screen and landscape. |
+| **Favorites and recents** | Saved on the device, no account needed. |
+| **Search, Random and deep links** | Share any channel with `?ch=pk:Channel Name`. |
+| **Keyboard shortcuts** | Space, F, M, Z, arrow keys and `/` on desktop. |
+| **Android friendly** | Keeps the screen awake while playing, large tap targets and light on memory. |
 
-## How it works
+## Tech stack
 
-The website is one self-contained `index.html` (HTML, CSS, JavaScript and the channel data inside). The editable source is in `source/v2/` (`template.html` plus `prune.py` and `data.min.json`). Video plays with [hls.js](https://github.com/video-dev/hls.js) and falls back to the browser's native player.
+- Plain HTML, CSS and JavaScript in one self-contained `index.html` (channel data included)
+- [hls.js](https://github.com/video-dev/hls.js) for HLS playback, with the native player as a fallback
+- [Capacitor](https://capacitorjs.com) shell for the Android app
+- Netlify for hosting and GitHub Actions for APK builds
 
-The Android app is a [Capacitor](https://capacitorjs.com) shell that loads the website. When the site is updated on Netlify, the app updates automatically. A new APK is only needed when native Android code changes.
+## Project layout
+
+```
+.github/workflows/build.yml   APK build workflow
+android-app/                  Capacitor project (config, icons, native patch, bundled page)
+site/                         The website to upload to Netlify (index.html + icon)
+source/v2/                    Source for the current design (template, data, prune script)
+marketing/                    Logo and store pictures
+tools/                        Stream checker script and public stream candidates
+```
 
 ## Update the website
 
 1. Open the Netlify project, then **Deploys**.
 2. Drag in the folder that holds the new `index.html`.
-3. Open the app. It shows the new version.
+3. Open the app. It loads the new version.
+
+The Android app loads the website, so it updates automatically. A new APK is only needed when native Android code changes.
 
 ## Build the Android APK
 
@@ -43,18 +72,11 @@ The APK is built online with GitHub Actions. No computer setup is needed.
 1. Open the **Actions** tab, choose **Build Nazara TV APK**, then **Run workflow**.
 2. When it finishes, download `Nazara-TV.apk` from the run or from **Releases**.
 
-The workflow uses Ubuntu, Node 20 and Java 17. It creates the Android project from the `android-app` folder, generates icons, applies `android-app/tools/patch_android.py` (keep-screen-on, full screen, and media request handling), and builds the APK.
+The workflow uses Ubuntu, Node 20 and Java 17. It creates the Android project from `android-app/`, generates icons and the splash, applies `android-app/tools/patch_android.py` (keep-screen-on, full screen, media requests) and builds the APK.
 
-## Project layout
+## Editing the channel list
 
-```
-.github/workflows/build.yml   APK build workflow
-android-app/                  Capacitor project (config, icons, native patch, bundled page)
-site/                         The website to upload to Netlify (index.html + icon)
-source/                       Source for the site (v2 = current design; older scripts kept for reference)
-marketing/                    Store pictures and logo
-tools/                        Stream checker script and public stream candidates
-```
+The editable source is in `source/v2/`. `prune.py` filters the raw channel data (removes region-locked, duplicate and logo-less channels) into `data.min.json`, and the build step inserts it into `template.html` to produce `index.html`.
 
 ## Important notes
 
@@ -63,16 +85,18 @@ tools/                        Stream checker script and public stream candidates
 - Channel owners who want a stream removed can open an issue in this repository.
 - Streams that need a login, password or device token are not included.
 
+## Support the project
+
+Nazara TV is free and has no ads.
+
+- ⭐ **Star this repository** to help more people find it.
+- Share it with a friend or family member.
+- Use the **Support the developer** button in the app to send a gift.
+
 ## Credits
 
-- Channel data: iptv-org and the community lists above
-- Player: hls.js
-- App shell: Capacitor
-
-## Support the developer
-
-The app is free with no ads. If you like it, you can support the developer from the **Support the developer** button at the top of the app.
+Channel data from iptv-org and the community lists above. Player by hls.js. App shell by Capacitor.
 
 ## License
 
-MIT License. See the `LICENSE` file. Channel streams and logos belong to their owners and are not covered by this license.
+MIT License. See the [LICENSE](LICENSE) file. Channel streams and logos belong to their owners and are not covered by this license.
