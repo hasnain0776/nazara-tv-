@@ -25,12 +25,46 @@ Nazara TV is a free live-TV website and Android app with **1,800+ channels from 
 - Android package: `com.nazara.tv`
 - Created and designed by **Hasnain Hassni**
 
+## Screenshots
+
+<p align="center">
+  <img src="marketing/nazara-tv-feature-graphic-1024x500.png" alt="Nazara TV: free live TV from 31 countries" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td><img src="marketing/nazara-tv-1-intro.png" alt="Nazara TV intro screen" width="190"></td>
+    <td><img src="marketing/nazara-tv-2-channel-grid.png" alt="Compact two-column channel grid" width="190"></td>
+    <td><img src="marketing/nazara-tv-3-search.png" alt="Search across all countries" width="190"></td>
+    <td><img src="marketing/nazara-tv-4-countries.png" alt="31 countries by region" width="190"></td>
+    <td><img src="marketing/nazara-tv-5-support.png" alt="Support the developer section" width="190"></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="marketing/nazara-tv-6-desktop.png" alt="Nazara TV on desktop with a big player and keyboard shortcuts" width="100%">
+</p>
+
+> Screenshots show channel names with initials where logos load from the internet.
+
+## Interesting things about Nazara TV
+
+- **The whole site is one file.** About 550 KB of HTML, CSS, JavaScript and all 1,864 channels, with no backend and no sign-up.
+- **It starts fast.** Video plays after roughly a second of buffer, and if a stream fails it quietly tries backups, including YouTube streams, before giving up.
+- **It cleans itself.** A channel that fails on your device is hidden for 3 days, so you stop tapping dead links.
+- **Every channel has a link.** Share `?ch=pk:Channel Name` and it opens straight on that channel.
+- **One search, 31 countries.** Search all countries at once, or only the country you are in.
+- **Built for phones.** It keeps the screen awake while you watch, pre-connects to a channel's server the moment you touch it, and handles pull-to-refresh so it does not interrupt a stream.
+- **The app updates itself.** The Android app loads the website, so every site update reaches it without a new APK.
+- **Honest design.** Free, no ads, and the Support section includes a rotating set of blunt quotes about why small free projects need help to survive.
+- **Accessible.** Keyboard navigation, screen-reader labels and a reduced-motion mode that shortens the intro.
+
 ## Features
 
 | | |
 |---|---|
 | **Fast start** | Playback begins after about a second of video and keeps buffering in the background. Backup streams are tried automatically. |
-| **Compact channel grid** | Two-column cards on phones with logo tiles, live viewer counts and a favorite heart. |
+| **Compact channel grid** | Two-column cards on phones with logo tiles and a favorite heart on every channel. |
 | **31 countries** | Pakistan, India, Afghanistan, Iran, Saudi Arabia, UK, Germany, France and more, with flags and logos. |
 | **Self-cleaning list** | Channels that fail on your device are hidden for 3 days. Offline channels show a friendly message. |
 | **Custom player** | Theater mode, zoom (Fit, Fill, 1.5x, 2x, 3x), picture-in-picture, full screen and landscape. |
