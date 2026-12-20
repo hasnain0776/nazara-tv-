@@ -1,0 +1,15 @@
+{
+  "appId": "com.nazara.tv",
+  "appName": "Nazara TV",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "server": {
+    "url": "https://nazara-tv.netlify.app",
+    "cleartext": true,
+    "errorPath": "error.html"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#000000"
+  }
+}

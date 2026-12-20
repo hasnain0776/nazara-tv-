@@ -1,0 +1,5 @@
+node_modules/
+android-app/android/
+*.apk
+.DS_Store
+PRIVATE-*

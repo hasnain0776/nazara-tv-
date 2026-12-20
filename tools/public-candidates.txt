@@ -1,0 +1,153 @@
+# Public stream candidates (no usernames/passwords/MAC tokens). Test privately.
+PK - A-Plus TV
+https://cdn4.mjunoon.tv:8087/streamtest/118M/chunks.m3u8
+PK - A-Plus TV
+http://115.42.65.142:9981/stream/channelid/113328724
+PK - A-Plus TV
+http://103.86.135.164:9981/stream/channelid/1522598263?profile=pass&ticket=8F210F02E7EF3471D45EFD9B293E0E07CE3532BF
+PK - ARY News
+https://cdn07lhr.tamashaweb.com:8087/jazzauth/vsat-arynews-abr/live/vsat-arynews-H/chunks_dvr_timeshift-0-3600.m3u8
+PK - Bol Entertainment HD
+https://vodzong.mjunoon.tv:8087/streamtest/Channel5-159-4/playlist.m3u8
+PK - Cartoon Network
+https://vodzong.mjunoon.tv:8087/streamtest/cartoon-network-87/live/87H/chunks.m3u8
+PK - Express Entertainment
+https://ml-pull-dvc-myco.io:2096/EXPRESS_ENTERTAINMENT/index.m3u8
+PK - Express Entertainment
+https://5dcabf026b188.streamlock.net/expressdigital/livestream/playlist.m3u8
+PK - Geo News
+https://jk3lz82elw79-hls-live.5centscdn.com/GEONEWS/3500ba09d0538297440ca620c9dd46bf.sdp/playlist.m3u8
+PK - Geo Super
+http://116.90.120.149:8000/play/a021/index.m3u8
+PK - Geo Tez
+https://jk3lz82elw79-hls-live.5centscdn.com/newgeonews/07811dc6c422334ce36a09ff5cd6fe71.sdp/playlist.m3u8
+PK - God Stands Kids Club TV Urdu
+https://online.godstands.tv:5443/WebRTCApp/streams/KidsUrdu.m3u8
+PK - HarPal Geo (Geo Kahani)
+https://jk3lz82elw79-hls-live.5centscdn.com/harPalGeo/955ad3298db330b5ee880c2c9e6f23a0.sdp/playlist.m3u8
+PK - HarPal Geo (Geo Kahani)
+https://jk3lz82elw79-hls-live.5centscdn.com/Geo/83ccf718ec6040646c295cb25dbef052.sdp/playlist.m3u8
+PK - HarPal Geo (Geo Kahani)
+http://streamer64.eboundservices.com/geo/geokahani_abr/geo/geokahani_master/chunks.m3u8
+PK - Hum News
+http://103.86.135.164:9981/stream/channelid/2024790699?profile=pass&ticket=CAC87CD3CF8747A13FB03B91C9BE860F93CD615C
+PK - Hum TV
+https://g4wlkwx8l23a-hls-live.5centscdn.com/HUM/271ddf829afeece44d8732757fba1a66.sdp/playlist_dvr.m3u8
+PK - Hum TV SD
+https://cdn4.mjunoon.tv:8087/streamtest/82M/chunks.m3u8
+PK - Kids Zone
+http://103.250.28.74:8000/play/a04m/index.m3u8
+PK - Play Entertainment
+http://103.250.28.74:8000/play/a050/index.m3u8
+PK - PTV News
+http://103.250.28.74:8000/play/a017/index.m3u8
+PK - PTV Sports
+https://tvsen7.aynascope.net/Sports1/index.m3u8
+PK - PTV Sports
+https://tvsen5.aynaott.com/Ptvsports/index.m3u8
+PK - PTV Sports
+http://103.250.28.74:8000/play/a019/index.m3u8
+PK - SAB TV
+https://ml-pull-dvc-myco.io:2096/SAB_ENTERTAINMENT/tracks-v1a1/mono.ts.m3u8
+PK - See TV
+http://116.90.120.149:8000/play/a01l/index.m3u8
+PK - Zindagi TV
+https://5ad386ff92705.streamlock.net/live_transcoder/ngrp:zindagitv.stream_all/chunklist.m3u8
+IN - Cartoon Network
+https://drk6xq0vhn.gpcdn.net/live/cn_sd_abr/index.m3u8
+IN - Cartoon Network HD+
+https://drk6xq0vhn.gpcdn.net/live/cn_hd_abr/index.m3u8
+IN - Colors
+https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/sg/YuppTV/ColorsAPAC.m3u8
+IN - Colors Bangla Cinema
+http://103.151.60.162:2122/play/a02m/index.m3u8?hls
+IN - Colors Bangla HD
+http://103.165.93.31:8095/colorsBangla/index.m3u8
+IN - Colors Bangla HD
+http://103.151.60.162:2122/play/a02o/index.m3u8?hls
+IN - Colors Cineplex
+https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/gb/YuppTV/ColorsCineplexUK.m3u8
+IN - Colors Cineplex
+https://nonprod-sports-cohort.jiocinema.com/bpk-tv/JC_ColorsCineplexHD/JCHLS/index.m3u8
+IN - Colors Cineplex Bollywood
+https://nonprod-sports-cohort.jiocinema.com/bpk-tv/JC_ColorsCineplexBollywood/JCHLS/index.m3u8
+IN - Colors Cineplex HD
+http://103.151.60.162:2122/play/a02s/index.m3u8?hls
+IN - Colors Cineplex Superhits
+https://nonprod-sports-cohort.jiocinema.com/bpk-tv/JC_ColorsCineplexSuperhit/JCHLS/index.m3u8
+IN - Colors Gujarati
+https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ColorsGujarati.m3u8
+IN - Colors HD
+http://66.102.126.10:8000/play/a00a/index.m3u8
+IN - Colors HD
+http://103.151.60.162:2122/play/a02q/index.m3u8?hls
+IN - Colors HD
+http://103.135.253.32:8080/Color-HD/index.m3u8
+IN - Colors Infinity HD
+http://103.151.60.162:2122/play/a02r/index.m3u8?hls
+IN - Colors Kannada HD
+https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorskannadahd1.smil/playlist.m3u8
+IN - Colors Marathi HD
+https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorsmarathihd.smil/playlist.m3u8
+IN - Colors MENA HD
+https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorsme.smil/playlist.m3u8
+IN - Colors Rishtey Americas
+https://manatv.akamaized.net/090823/smil:ristheyamerica.smil/playlist.m3u8
+IN - Colors Super
+https://d1rc86nwwc9fag.cloudfront.net/260723/smil:colorssuper1.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b
+IN - Colors Tamil HD
+https://da86m1sqpm3o0.cloudfront.net/28072023/smil:colorstamilhd11.smil/playlist.m3u8
+IN - Discovery Kids
+https://drk6xq0vhn.gpcdn.net/live/discovery_kids_abr/index.m3u8
+IN - Disney Channel
+http://116.90.120.149:8000/play/a0bx/index.m3u8
+IN - Disney Channel HD
+http://66.102.126.10:8000/play/a013/index.m3u8
+IN - Disney International HD
+https://live.dinesh29.com.np/stream/jiotvplus/disneyinternationalhd/master.m3u8
+IN - Disney International HD
+http://103.151.60.162:2122/play/a018/index.m3u8?hls
+IN - Disney Junior
+http://103.151.60.162:2122/play/a016/index.m3u8?hls
+IN - Disney Junior
+http://116.90.120.149:8000/play/a0b3/index.m3u8
+IN - Epic Kids Digital
+https://cc-t8lqe1o99pszu.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-t8lqe1o99pszu/playlist.m3u8
+IN - Hungama TV
+http://103.185.24.134:3001/HUNGAMA/index.m3u8
+IN - Hungama TV
+http://66.102.126.10:8000/play/a023/index.m3u8
+IN - National Geographic HD
+http://103.185.24.134:3001/NATGEO-HD/index.m3u8
+IN - National Geographic Wild HD
+http://103.185.24.134:3001/NATGEO-WILD-HD/index.m3u8
+IN - National Geographic Wild HD
+http://103.151.60.162:2122/play/a01f/index.m3u8?hls
+IN - Nick HD+
+https://nonprod-sports-cohort.jiocinema.com/bpk-tv/JC_NickHD/JCHLS/index.m3u8
+IN - Nick Jr.
+http://103.185.24.134:3001/NICK-JR/index.m3u8
+IN - Nick Jr.
+http://202.70.146.135:8000/play/a02n/index.m3u8
+IN - Nick Jr.
+http://103.151.60.162:2122/play/a00s/index.m3u8?hls
+IN - Nick Jr India
+https://prod-sports-north-gm.jiocinema.com/bpk-tv/Nick_Junior_voot_MOB/Fallback/index.m3u8
+IN - Nickelodeon
+http://103.185.24.134:3001/NICK/index.m3u8
+IN - Nickelodeon
+http://202.70.146.135:8000/play/a04c/index.m3u8
+IN - Sony SAB
+https://drk6xq0vhn.gpcdn.net/live/sub_hd_abr/index.m3u8
+IN - Sony SAB
+http://103.151.60.162:2122/play/a01q/index.m3u8?hls
+IN - Sony Yay!
+http://103.165.93.31:8095/sonyYay/index.m3u8
+IN - Super Hungama
+http://103.185.24.134:3001/SUPER-HUNGAMA/index.m3u8
+IN - ZB Cartoon
+https://server.zillarbarta.com/zbcatun/video.m3u8
+IN - Zee TV
+http://103.151.60.162:2122/play/a01u/index.m3u8?hls
+IN - Zee TV HD
+http://41.205.93.154/ZEE-TV/index.m3u8

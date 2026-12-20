@@ -1,0 +1,663 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var DATA = /*DATA*/null;
+  var COUNTRIES = [
+    {cc:"pk", name:"Pakistan", r:"Asia"},
+    {cc:"in", name:"India", r:"Asia"},
+    {cc:"af", name:"Afghanistan", r:"Asia"},
+    {cc:"ir", name:"Iran", r:"Asia"},
+    {cc:"sa", name:"Saudi Arabia", r:"Asia"},
+    {cc:"bd", name:"Bangladesh", r:"Asia"},
+    {cc:"lk", name:"Sri Lanka", r:"Asia"},
+    {cc:"np", name:"Nepal", r:"Asia"},
+    {cc:"tr", name:"Turkey", r:"Asia"},
+    {cc:"ae", name:"United Arab Emirates", r:"Asia"},
+    {cc:"qa", name:"Qatar", r:"Asia"},
+    {cc:"kw", name:"Kuwait", r:"Asia"},
+    {cc:"iq", name:"Iraq", r:"Asia"},
+    {cc:"jo", name:"Jordan", r:"Asia"},
+    {cc:"id", name:"Indonesia", r:"Asia"},
+    {cc:"eg", name:"Egypt", r:"Africa"},
+    {cc:"ng", name:"Nigeria", r:"Africa"},
+    {cc:"ke", name:"Kenya", r:"Africa"},
+    {cc:"za", name:"South Africa", r:"Africa"},
+    {cc:"ma", name:"Morocco", r:"Africa"},
+    {cc:"dz", name:"Algeria", r:"Africa"},
+    {cc:"et", name:"Ethiopia", r:"Africa"},
+    {cc:"gh", name:"Ghana", r:"Africa"},
+    {cc:"gb", name:"United Kingdom", r:"Europe"},
+    {cc:"de", name:"Germany", r:"Europe"},
+    {cc:"fr", name:"France", r:"Europe"},
+    {cc:"it", name:"Italy", r:"Europe"},
+    {cc:"es", name:"Spain", r:"Europe"},
+    {cc:"ru", name:"Russia", r:"Europe"},
+    {cc:"nl", name:"Netherlands", r:"Europe"},
+    {cc:"pl", name:"Poland", r:"Europe"}
+  ];
+  var EXTRA = /*EXTRA*/[];          /* other countries: their channels load only when you open them */
+  EXTRA.forEach(function(e){ e.lazy = true; COUNTRIES.push(e); });
+  var REGIONS = ["Asia","Africa","Europe","Americas","Oceania","World"];
+  var $ = function(id){ return document.getElementById(id); };
+  var video = $("video"), overlay = $("overlay");
+  var S = { tab:"pk", region:"Asia", cat:"All", q:"", cur:null, favs:[], srcIdx:0, token:0, list:[], userPaused:false };
+  var hls = null, failTimer = null;
+
+  function store(k, v){ try{ if(v===undefined){ var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+  function cname(cc){ for(var i=0;i<COUNTRIES.length;i++) if(COUNTRIES[i].cc===cc) return COUNTRIES[i].name; return ""; }
+  function initials(n){
+    var w = n.replace(/[^A-Za-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
+    if(!w.length) return "TV";
+    if(w.length===1) return w[0].slice(0,2).toUpperCase();
+    return (w[0][0]+w[1][0]).toUpperCase();
+  }
+  var GRADS = ["linear-gradient(135deg,#ff7a3d,#c2185b)","linear-gradient(135deg,#7c5cff,#2b1a8f)","linear-gradient(135deg,#00b3a4,#05506b)","linear-gradient(135deg,#ff4d6d,#6a1b3a)","linear-gradient(135deg,#3b82f6,#1b2f7a)","linear-gradient(135deg,#f59e0b,#8a3b06)","linear-gradient(135deg,#22c55e,#0a4a35)","linear-gradient(135deg,#a855f7,#4a1d78)"];
+  function hash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
+  function flag(cc){ try{ return String.fromCodePoint.apply(null, cc.toUpperCase().split("").map(function(c){ return 127397 + c.charCodeAt(0); })); }catch(e){ return ""; } }
+  function key(ch){ return ch.cc + "|" + ch.n; }
+  function isFav(ch){ return S.favs.some(function(f){ return key(f)===key(ch); }); }
+  function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+
+  /* ---------- data ---------- */
+  var ALL = {};
+  COUNTRIES.forEach(function(c){
+    if(c.lazy){ ALL[c.cc] = []; return; }
+    ALL[c.cc] = (DATA[c.cc]||[]).map(function(x){ return { cc:c.cc, n:x.n, c:x.c, s:x.s, q:x.q, h:x.h, g:x.g || 0, l:x.l || "", l2:x.l2 || [] }; });
+  });
+  /* logo loader: tries the main logo, then backups, then a free image proxy (fixes sites that block hotlinking) */
+  function attachLogo(th, ch){
+    var list = []; if(ch.l) list.push(ch.l); (ch.l2 || []).forEach(function(u){ list.push(u); });
+    if(!list.length) return;
+    var tries = list.slice(), orig = list.filter(function(u){ return u.indexOf("raw.githubusercontent.com") < 0; })[0];
+    if(orig){
+      tries.push("https://wsrv.nl/?url=" + encodeURIComponent(orig) + "&w=260&h=160&fit=contain&output=png");
+      tries.push("https://i0.wp.com/" + orig.replace(/^https?:\/\//, "") + "?w=260&ssl=1");
+    }
+    var i = 0, im = new Image(); im.className = "logo"; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
+    im.addEventListener("load", function(){ if(im.naturalWidth <= 2 && im.naturalHeight <= 2){ next(); } else th.classList.add("haslogo"); });
+    function next(){ i++; if(i < tries.length) im.src = tries[i]; else im.remove(); }
+    im.addEventListener("error", next);
+    im.src = tries[0]; th.appendChild(im);
+  }
+  var loadState = {};
+  function ensure(cc, done){
+    var c = COUNTRIES.filter(function(x){ return x.cc===cc; })[0];
+    if(!c || !c.lazy || loadState[cc]==="ok"){ done(true); return; }
+    if(loadState[cc]==="busy") return;
+    loadState[cc] = "busy";
+    fetch("data/" + cc + ".json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(arr){
+      ALL[cc] = arr.map(function(x){ return { cc:cc, n:x.n, c:x.c, s:x.s, q:x.q || "", h:x.h, g:x.g || 0, l:x.l || "", l2:x.l2 || [] }; });
+      loadState[cc] = "ok"; done(true);
+    }).catch(function(){ loadState[cc] = "err"; done(false); });
+  }
+  function items(){
+    if(S.tab==="saved") return S.favs.slice();
+    return ALL[S.tab] || [];
+  }
+
+  /* ---------- player ---------- */
+  var scr = document.querySelector(".screen"), pfsOn = false;
+  var NAT = window.NazaraNative || null;
+  if(NAT) document.body.classList.add("nat");
+  var SECURE = location.protocol === "https:" && !NAT;
+  var PRE = 3, REB = 6;           /* start playing after only ~3 s of video, keep filling the buffer in the background, refill ~6 s after a stall */
+  var phase = "idle", pollT = null, ctlT = null, recov = {net:0, media:0}, bufStart = 0, lastEnd = -1, lastEndAt = 0;
+  var ctl = $("ctl"), bufBox = $("buf"), bufTxt = $("bufTxt");
+  function showOverlay(kind, title, msg, btn){
+    overlay.hidden = false; overlay.innerHTML = "";
+    if(kind==="loading") overlay.appendChild(el("div","spin"));
+    if(title) overlay.appendChild(el("h2","",title));
+    if(msg) overlay.appendChild(el("p","",msg));
+    if(btn){ var b = el("button","btn",btn.label); b.type="button"; b.addEventListener("click", btn.fn); overlay.appendChild(b); }
+  }
+  function hideOverlay(){ overlay.hidden = true; }
+  function ahead(){
+    try{
+      var t = video.currentTime, b = video.buffered;
+      for(var i=0;i<b.length;i++) if(t >= b.start(i) - 0.3 && t <= b.end(i) + 0.3) return Math.max(0, b.end(i) - t);
+    }catch(e){}
+    return 0;
+  }
+  function bufEnd(){ try{ var b = video.buffered; return b.length ? b.end(b.length-1) : 0; }catch(e){ return 0; } }
+  function setBuf(on, txt){ bufBox.hidden = !on; if(txt) bufTxt.textContent = txt; }
+  function stopPoll(){ clearInterval(pollT); pollT = null; }
+  /* official YouTube embed, used when a channel has no working direct stream */
+  var ytFrame = null;
+  function stopYT(){ if(ytFrame){ ytFrame.remove(); ytFrame = null; } scr.classList.remove("yt"); }
+  function playYT(ch){
+    stopYT(); hideOverlay(); setBuf(false);
+    ytFrame = document.createElement("iframe");
+    ytFrame.className = "ytf"; ytFrame.title = ch.n;
+    ytFrame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    ytFrame.setAttribute("allowfullscreen", ""); ytFrame.referrerPolicy = "strict-origin-when-cross-origin";
+    ytFrame.src = "https://www.youtube-nocookie.com/embed/" + ch.y[0] + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+    scr.classList.add("yt"); scr.appendChild(ytFrame);
+  }
+  function stopPlayback(){
+    stopYT();
+    clearTimeout(failTimer); stopPoll(); phase = "idle"; setBuf(false);
+    if(hls){ try{ hls.destroy(); }catch(e){} hls = null; }
+    try{ video.pause(); }catch(e){}
+    video.removeAttribute("src");
+    try{ video.load(); }catch(e){}
+    $("qual").hidden = true;
+  }
+  function nextSource(token){
+    if(token !== S.token) return;
+    stopPlayback();
+    S.srcIdx++;
+    if(S.cur && S.srcIdx < S.list.length){ loadSource(token); return; }
+    if(S.cur && S.cur.y && S.cur.y.length){ playYT(S.cur); return; }
+    var onlyHttp = SECURE && S.cur && S.cur.s.length && S.cur.s.every(function(u){ return /^http:/i.test(u); });
+    showOverlay("", "Channel offline", S.cur && S.cur.g ? "This channel only works inside its home country. A VPN set to that country will open it." : onlyHttp ? "This channel uses an unsecured stream. It plays in the Nazara TV Android app." : "It may be down right now or blocked outside its home country.", { label:"Try another channel", fn:function(){ playRandom(); } });
+  }
+  /* Build the list of addresses to try: secure ones first, then secure guesses for plain-http ones, then the plain ones (the app allows them). */
+  function buildList(ch){
+    var sec = [], plain = [], guess = [];
+    ch.s.forEach(function(u){
+      if(/^https:/i.test(u)) sec.push({u:u, t:18000});
+      else {
+        if(!/^http:\/\/[^\/]*:\d+/i.test(u)) guess.push({u:u.replace(/^http:/i,"https:"), t:7000});
+        if(!SECURE) plain.push({u:u, t:18000});
+      }
+    });
+    return sec.concat(guess, plain);
+  }
+  function beginPlay(){
+    if(phase === "playing") return;
+    stopPoll(); phase = "playing"; setBuf(false); hideOverlay();
+    var p = video.play(); if(p && p.catch) p.catch(function(){});
+    showCtl(); startWatch();
+  }
+  /* Wait until a cushion of video is stored, then play. Used at the start and after every stall. */
+  function collect(target, label, maxWait){
+    stopPoll(); phase = (label === "start") ? "prebuf" : "rebuf";
+    try{ video.pause(); }catch(e){}
+    var t0 = Date.now(), tk = S.token;
+    lastEnd = -1; lastEndAt = Date.now();
+    setBuf(true, "Buffering…");
+    pollT = setInterval(function(){
+      if(tk !== S.token){ stopPoll(); return; }
+      var a = ahead(), waited = (Date.now() - t0) / 1000, be = bufEnd();
+      if(be !== lastEnd){ lastEnd = be; lastEndAt = Date.now(); }
+      if(label === "start" && !overlay.hidden) showOverlay("loading", "Getting ready", S.cur.n);
+      else setBuf(true, "Buffering…");
+      if(S.userPaused){ return; }
+      if(a >= target || (waited > maxWait && a >= 2)){ beginPlay(); return; }
+      if(Date.now() - lastEndAt > 40000){ nextSource(tk); }   /* nothing new arrived for 40 s: this address is dead */
+    }, 400);
+  }
+  function startWatch(){
+    /* while playing, notice when the cushion runs out and refill it before going on */
+    clearInterval(pollT);
+    var tk = S.token;
+    pollT = setInterval(function(){
+      if(tk !== S.token){ stopPoll(); return; }
+      if(phase === "playing" && !S.userPaused && !video.seeking){
+        var a = ahead();
+        if(a < 0.4 && !video.ended){ collect(REB, "stall", 30); return; }
+      }
+      updateInfo();
+    }, 500);
+  }
+  function updateInfo(){
+    var t = $("ctxt"); if(t.textContent !== "Live") t.textContent = "Live";
+  }
+  function loadSource(token){
+    var src = S.list[S.srcIdx], url = src.u;
+    showOverlay("loading", "Loading", S.cur.n + (S.list.length > 1 ? " · source " + (S.srcIdx+1) + " of " + S.list.length : ""));
+    clearTimeout(failTimer);
+    failTimer = setTimeout(function(){ nextSource(token); }, src.t);
+    recov = {net:0, media:0};
+    var isHls = /m3u8/i.test(url);
+    var native = video.canPlayType("application/vnd.apple.mpegurl");
+    function viaNative(){
+      video.src = url; try{ video.load(); }catch(e){}
+      var started = false;
+      function ready(){ if(started || token !== S.token) return; started = true; clearTimeout(failTimer); collect(PRE, "start", 5); }
+      video.addEventListener("loadeddata", function f(){ video.removeEventListener("loadeddata", f); ready(); });
+    }
+    if(isHls && window.Hls && Hls.isSupported()){
+      hls = new Hls({
+        enableWorker:true, lowLatencyMode:false,
+        liveSyncDuration:22, liveMaxLatencyDuration:120, maxLiveSyncPlaybackRate:1,   /* stay about 22 s behind live so there is always video in hand */
+        maxBufferLength:60, maxMaxBufferLength:120, maxBufferSize:120*1000*1000, maxBufferHole:1.5, backBufferLength:20,
+        manifestLoadingTimeOut:12000, manifestLoadingMaxRetry:2, manifestLoadingRetryDelay:1000,
+        levelLoadingTimeOut:12000, levelLoadingMaxRetry:4, levelLoadingRetryDelay:1000,
+        fragLoadingTimeOut:30000, fragLoadingMaxRetry:6, fragLoadingRetryDelay:1000,
+        startFragPrefetch:true, startLevel:0, capLevelToPlayerSize:true, abrBandWidthFactor:0.75, abrBandWidthUpFactor:0.6, nudgeMaxRetry:10
+      });
+      var fellBack = false, first = true;
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){ buildQuality(); });
+      hls.on(Hls.Events.FRAG_LOADED, function(){
+        if(first && token === S.token){ first = false; clearTimeout(failTimer); collect(PRE, "start", 5); }
+      });
+      hls.on(Hls.Events.ERROR, function(_, d){
+        if(token !== S.token || !d || !d.fatal) return;
+        if(phase === "playing" || phase === "rebuf"){
+          if(d.type === Hls.ErrorTypes.NETWORK_ERROR){ recov.net++; if(ahead() < 1) setBuf(true, "Reconnecting…"); setTimeout(function(){ if(token === S.token) try{ hls && hls.startLoad(); }catch(e){} }, Math.min(1200 * recov.net, 6000)); return; }
+          if(d.type === Hls.ErrorTypes.MEDIA_ERROR && recov.media < 4){ recov.media++; try{ if(recov.media === 2 && hls.swapAudioCodec) hls.swapAudioCodec(); hls.recoverMediaError(); }catch(e){} return; }
+        }
+        if(!fellBack && native && phase === "idle"){ fellBack = true; try{ hls.destroy(); }catch(e){} hls = null; viaNative(); }
+        else nextSource(token);
+      });
+      hls.loadSource(url); hls.attachMedia(video);
+    } else {
+      viaNative();
+    }
+  }
+  function buildQuality(){
+    var b = $("qual"); if(!hls || !hls.levels || hls.levels.length < 2){ b.hidden = true; return; }
+    b.hidden = false; b.textContent = "Auto";
+  }
+  $("qual").addEventListener("click", function(){
+    if(!hls || !hls.levels) return;
+    var hs = hls.levels.map(function(l,i){ return {i:i, h:l.height || 0}; }).sort(function(a,b){ return b.h - a.h; });
+    var cur = hls.autoLevelEnabled ? -1 : hls.currentLevel, pos = -1;
+    for(var k=0;k<hs.length;k++) if(hs[k].i === cur) pos = k;
+    var nx = pos + 1;                       /* Auto -> best -> ... -> lowest -> Auto */
+    if(nx >= hs.length){ hls.currentLevel = -1; this.textContent = "Auto"; }
+    else { hls.currentLevel = hs[nx].i; this.textContent = hs[nx].h ? hs[nx].h + "p" : "Q" + (nx+1); }
+    showCtl();
+  });
+  video.addEventListener("playing", function(){ setBuf(false); hideOverlay(); syncPP(); });
+  video.addEventListener("pause", syncPP);
+  video.addEventListener("play", syncPP);
+  video.addEventListener("error", function(){ if(S.cur && !hls && phase !== "idle") nextSource(S.token); });
+  function syncPP(){
+    var paused = video.paused;
+    $("ppIcon").setAttribute("d", paused ? "M8 5l11 7-11 7z" : "M8 5v14M16 5v14");
+    $("pp").setAttribute("aria-label", paused ? "Play" : "Pause");
+  }
+  $("pp").addEventListener("click", function(){
+    if(!S.cur) return;
+    if(video.paused || phase === "rebuf" || phase === "prebuf"){
+      S.userPaused = false;
+      if(phase === "playing" || ahead() >= 2){ phase = "playing"; stopPoll(); var p = video.play(); if(p && p.catch) p.catch(function(){}); startWatch(); setBuf(false); }
+    } else { S.userPaused = true; video.pause(); }
+    syncPP(); showCtl();
+  });
+  $("mute").addEventListener("click", function(){ video.muted = !video.muted; $("muteX").style.opacity = video.muted ? "0.25" : "1"; showCtl(); });
+  /* ---------- zoom (buttons + pinch + drag, like a desktop player) ---------- */
+  var HOVER = !!(window.matchMedia && matchMedia("(hover:hover) and (pointer:fine)").matches);
+  var Z = { s:1, x:0, y:0 }, zi = 0, zT = null, zg = null, zMoved = false;
+  var ZSTEPS = [["Fit",1,false],["Fill",1,true],["1.5×",1.5,true],["2×",2,true],["3×",3,true]];
+  function applyZ(){ video.style.transform = (Z.s === 1 && !Z.x && !Z.y) ? "" : "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")"; }
+  function clampPan(){
+    var mx = (Z.s - 1) * video.clientWidth / 2, my = (Z.s - 1) * video.clientHeight / 2;
+    if(Z.s <= 1){ Z.x = Z.y = 0; return; }
+    Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y));
+  }
+  function ztoast(t){
+    var e = $("ztoast"); e.textContent = t; e.hidden = false; clearTimeout(zT); zT = setTimeout(function(){ e.hidden = true; }, 900);
+  }
+  function setZoom(i){
+    zi = i; var st = ZSTEPS[i];
+    scr.classList.toggle("fill", st[2]); Z.s = st[1]; Z.x = Z.y = 0; applyZ(); ztoast(st[0]);
+  }
+  $("fit").addEventListener("click", function(){ setZoom((zi + 1) % ZSTEPS.length); showCtl(); });
+  function dist(t){ var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx*dx + dy*dy) || 1; }
+  scr.addEventListener("touchstart", function(e){
+    if(e.target.closest && e.target.closest("button")) return;
+    if(e.touches.length === 2){ zg = { t:"pinch", d:dist(e.touches), s:Z.s }; zMoved = true; }
+    else if(e.touches.length === 1){ zg = { t:"pan", x:e.touches[0].clientX, y:e.touches[0].clientY, ox:Z.x, oy:Z.y }; zMoved = false; }
+  }, { passive:true });
+  scr.addEventListener("touchmove", function(e){
+    if(!zg) return;
+    if(zg.t === "pinch" && e.touches.length === 2){
+      Z.s = Math.max(1, Math.min(4, zg.s * dist(e.touches) / zg.d)); if(Z.s < 1.03) Z.s = 1;
+      clampPan(); applyZ(); ztoast(Z.s.toFixed(1) + "×"); zi = -1; e.preventDefault();
+    } else if(zg.t === "pan" && e.touches.length === 1 && Z.s > 1){
+      var dx = e.touches[0].clientX - zg.x, dy = e.touches[0].clientY - zg.y;
+      if(Math.abs(dx) + Math.abs(dy) > 6) zMoved = true;
+      Z.x = zg.ox + dx; Z.y = zg.oy + dy; clampPan(); applyZ(); e.preventDefault();
+    }
+  }, { passive:false });
+  scr.addEventListener("touchend", function(e){ if(e.touches.length === 0){ zg = null; setTimeout(function(){ zMoved = false; }, 80); } else zg = null; });
+  $("fs2").addEventListener("click", function(){ if(fsEl() || pfsOn) exitFs(); else enterFs(); });
+  function showCtl(){
+    ctl.classList.remove("hide"); clearTimeout(ctlT);
+    ctlT = setTimeout(function(){ if(!video.paused) ctl.classList.add("hide"); }, 3500);
+  }
+  document.querySelector(".screen").addEventListener("click", function(e){
+    if(e.target.closest && e.target.closest("button")) return;
+    if(zMoved) return;
+    if(HOVER){ $("pp").click(); return; }
+    if(ctl.classList.contains("hide")) showCtl(); else { ctl.classList.add("hide"); clearTimeout(ctlT); }
+  });
+
+  function play(ch){
+    S.cur = ch; S.srcIdx = 0; S.token++; S.userPaused = false; S.list = buildList(ch); video.muted = video.muted;
+    store("nazara-last", { cc:ch.cc, n:ch.n });
+    $("nowName").textContent = ch.n;
+    var sub = $("nowSub"); sub.innerHTML = "";
+    sub.appendChild(el("span","live","Live"));
+    sub.appendChild(el("span","fl",flag(ch.cc))); sub.appendChild(document.createTextNode(cname(ch.cc) + " · " + ch.c + (ch.q ? " · " + ch.q : "")));
+    updateFav();
+    renderFavs();
+    stopPlayback();
+    if(!S.list.length){ nextSource(S.token); renderList(); return; }
+    loadSource(S.token);
+    renderList();
+  }
+  function playRandom(){
+    var pool = items().filter(function(c){ return c.h; });
+    if(!pool.length) pool = items();
+    if(!pool.length){ var all=[]; COUNTRIES.forEach(function(c){ all = all.concat((ALL[c.cc]||[]).filter(function(x){ return x.h; })); }); pool = all; }
+    if(!pool.length) return;
+    var ch = pool[Math.floor(Math.random()*pool.length)];
+    if(S.cur && pool.length > 1 && key(ch)===key(S.cur)) ch = pool[(pool.indexOf(ch)+1)%pool.length];
+    play(ch);
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  /* ---------- favorites ---------- */
+  function updateFav(){
+    var b = $("favBtn"); b.disabled = !S.cur;
+    var on = !!S.cur && isFav(S.cur);
+    b.setAttribute("aria-pressed", on ? "true":"false");
+    b.setAttribute("aria-label", on ? "Remove from saved" : "Save channel");
+  }
+  function toggleFavOf(ch){
+    if(!ch) return;
+    if(isFav(ch)) S.favs = S.favs.filter(function(f){ return key(f)!==key(ch); });
+    else S.favs.unshift(ch);
+    store("nazara-favs", S.favs);
+    updateFav(); renderCountries(); renderFavs(); if(S.tab==="saved") renderList();
+  }
+  function toggleFav(){ toggleFavOf(S.cur); }
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg>';
+  function fresh(f){ var a = ALL[f.cc] || []; for(var i=0;i<a.length;i++) if(a[i].n === f.n) return a[i]; return f; }
+  function renderRecent(){
+    var sec = $("recent"), box = $("recentList"); if(!sec) return;
+    var r = (store("nazara-recent") || []).filter(function(x){ return x && x.cc && ALL[x.cc]; });
+    sec.style.display = r.length ? "" : "none"; box.innerHTML = "";
+    r.forEach(function(x){
+      var f = fresh(x), b = el("button","fc"); b.type = "button";
+      var th = el("span","fth"); th.style.background = GRADS[hash(f.n) % GRADS.length];
+      th.appendChild(el("span","ini",initials(f.n)));
+      attachLogo(th, f);
+      th.appendChild(el("span","flag",flag(f.cc))); b.appendChild(th); b.appendChild(el("span","fname",f.n));
+      b.addEventListener("click", function(){ if(f.s) play(f); });
+      box.appendChild(b);
+    });
+  }
+  function pushRecent(ch){
+    var r = (store("nazara-recent") || []).filter(function(x){ return x && !(x.cc===ch.cc && x.n===ch.n); });
+    r.unshift({ cc:ch.cc, n:ch.n }); store("nazara-recent", r.slice(0,10));
+  }
+  function renderFavs(){
+    var box = $("favList"), n = S.favs.length;
+    $("favCount").textContent = n ? String(n) : "";
+    box.innerHTML = "";
+    if(!n){
+      box.appendChild(el("div","favempty","No favorites yet. Tap the heart on any channel to keep it here."));
+      return;
+    }
+    S.favs.forEach(function(f0){
+      var f = fresh(f0), b = el("button","fc"); b.type = "button";
+      if(S.cur && key(S.cur) === key(f)) b.setAttribute("aria-current","true");
+      var th = el("span","fth"); th.style.background = GRADS[hash(f.n) % GRADS.length];
+      th.appendChild(el("span","ini",initials(f.n)));
+      attachLogo(th, f);
+      th.appendChild(el("span","flag",flag(f.cc)));
+      b.appendChild(th); b.appendChild(el("span","fname",f.n));
+      b.addEventListener("click", function(){ play(f); window.scrollTo({ top:0, behavior:"smooth" }); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- rendering ---------- */
+  function renderCountries(){
+    var box = $("countries"); box.innerHTML = "";
+    function pill(id, label, count, extra, fl){
+      var b = el("button","pill" + (extra||"")); b.type="button"; b.setAttribute("role","tab");
+      b.setAttribute("aria-selected", S.tab===id ? "true":"false");
+      if(fl) b.appendChild(el("span","fl",fl));
+      b.appendChild(el("span","pn",label)); b.appendChild(el("span","pc",String(count)));
+      b.addEventListener("click", function(){ choose(id); });
+      box.appendChild(b);
+    }
+    COUNTRIES.forEach(function(c){ if(c.r === S.region) pill(c.cc, c.name, c.lazy ? c.n : ALL[c.cc].length, "", flag(c.cc)); });
+    pill("saved", "Favorites", S.favs.length, " saved", "\u2665\uFE0F");
+  }
+  function renderRegions(){
+    var box = $("regions"); box.innerHTML = "";
+    REGIONS.forEach(function(r){
+      var b = el("button","",r); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", S.region===r ? "true":"false");
+      b.addEventListener("click", function(){ S.region = r; renderRegions(); renderCountries(); var f = null; COUNTRIES.forEach(function(c){ if(c.r===r){ var n = c.lazy ? c.n : ALL[c.cc].length; if(!f || n > f.n2){ f = c; f.n2 = n; } } }); if(f) choose(f.cc); });
+      box.appendChild(b);
+    });
+  }
+  function choose(t){
+    S.tab = t; if(t!=="saved"){ var cc = COUNTRIES.filter(function(c){ return c.cc===t; })[0]; if(cc && cc.r !== S.region){ S.region = cc.r; renderRegions(); } } S.cat = "All"; S.q = ""; $("q").value = "";
+    store("nazara-tab", t);
+    renderCountries(); renderChips(); renderList();
+    if(t !== "saved"){
+      var tok = ++chooseTok;
+      ensure(t, function(ok){
+        if(tok !== chooseTok) return;
+        if(!ok){ var ul = $("list"); ul.innerHTML = ""; ul.appendChild(el("li","empty","Could not load this country. Check your internet and tap the country again.")); return; }
+        renderCountries(); renderChips(); renderList();
+      });
+    }
+  }
+  var chooseTok = 0;
+  function renderChips(){
+    var box = $("chips"); box.innerHTML = "";
+    var seen = {}; items().forEach(function(c){ seen[c.c] = (seen[c.c]||0)+1; });
+    var names = Object.keys(seen).sort(function(a,b){ return seen[b]-seen[a]; });
+    if(names.indexOf(S.cat) < 0) S.cat = "All";
+    ["All"].concat(names).forEach(function(n){
+      var b = el("button","chip", n==="All" ? "All" : n + " " + seen[n]); b.type="button";
+      b.setAttribute("aria-pressed", S.cat===n ? "true":"false");
+      b.addEventListener("click", function(){ S.cat = n; renderChips(); renderList(); });
+      box.appendChild(b);
+    });
+    box.hidden = names.length < 2;
+  }
+  function filtered(){
+    var q = S.q.trim().toLowerCase();
+    return items().filter(function(c){
+      if(S.cat!=="All" && c.c!==S.cat) return false;
+      if(q && c.n.toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+  }
+  function renderList(){
+    var all = items();
+    var list = filtered();
+    $("listTitle").textContent = S.tab==="saved" ? "Favorite channels" : cname(S.tab) + " channels";
+    var ul = $("list"); ul.innerHTML = ""; var cnt = $("count");
+    if(!list.length && loadState[S.tab]==="busy"){ cnt.textContent = ""; ul.appendChild(el("li","empty","Loading channels\u2026")); return; }
+    if(!list.length){
+      cnt.textContent = "";
+      ul.appendChild(el("li","empty", S.tab==="saved" ? "No favorites yet. Tap the heart on any channel and it will appear here." : "No channels match your search."));
+      return;
+    }
+    cnt.textContent = list.length + (list.length===1 ? " channel":" channels");
+    function make(ch){
+      var li = el("li"); var b = el("button","ch"); b.type="button";
+      var cur = S.cur && key(S.cur)===key(ch);
+      if(cur) b.setAttribute("aria-current","true");
+      var th = el("span","thumb"); th.style.background = GRADS[hash(ch.n) % GRADS.length];
+      th.appendChild(el("span","ini",initials(ch.n)));
+      attachLogo(th, ch);
+      th.appendChild(el("span","badge","LIVE"));
+      if(ch.g) th.appendChild(el("span","geo","Region locked"));
+      if(ch.q) th.appendChild(el("span","qual",ch.q));
+      if(cur){ var np = el("span","np"); np.textContent = "Now playing"; th.appendChild(np); }
+      th.appendChild(el("span","flag",flag(ch.cc)));
+      var hb = el("span","cfav"); hb.setAttribute("role","button"); hb.tabIndex = 0; hb.innerHTML = HEART;
+      hb.setAttribute("aria-label","Add to favorites"); hb.setAttribute("aria-pressed", isFav(ch) ? "true":"false");
+      hb.addEventListener("click", function(e){ e.stopPropagation(); e.preventDefault(); toggleFavOf(ch); hb.setAttribute("aria-pressed", isFav(ch) ? "true":"false"); });
+      hb.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.stopPropagation(); e.preventDefault(); hb.click(); } });
+      th.appendChild(hb);
+      var t = el("span","meta2"); t.appendChild(el("b","",ch.n));
+      t.appendChild(el("span","", (S.tab==="saved" ? cname(ch.cc)+" · " : "") + ch.c + (ch.q ? " · "+ch.q : "") + (ch.g ? " · Region locked" : "")));
+      b.appendChild(th); b.appendChild(t);
+      b.addEventListener("click", function(){ play(ch); window.scrollTo({ top:0, behavior:"smooth" }); });
+      li.appendChild(b); return li;
+    }
+    /* draw channels in small batches so big lists (India has ~930) never freeze a phone */
+    var shown = 0, BATCH = 36, sent = null, io = null;
+    function more(){
+      var frag = document.createDocumentFragment(), end = Math.min(list.length, shown + BATCH);
+      for(; shown < end; shown++) frag.appendChild(make(list[shown]));
+      if(sent) sent.remove();
+      ul.appendChild(frag);
+      if(shown < list.length){
+        sent = el("li","more"); sent.textContent = "Loading more\u2026"; ul.appendChild(sent);
+        if(io) io.observe(sent);
+      } else if(io){ io.disconnect(); }
+    }
+    if("IntersectionObserver" in window){
+      io = new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect(); more(); } }, { rootMargin:"600px 0px" });
+    } else BATCH = 100000;
+    if(ul._io) ul._io.disconnect(); ul._io = io;
+    more();
+  }
+
+  /* ---------- support + reports ---------- */
+  function copyText(txt, done){
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+        var ok = document.execCommand("copy"); document.body.removeChild(ta); done(ok);
+      }catch(e){ done(false); }
+    }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ done(true); }, fallback); }
+      else fallback();
+    }catch(e){ fallback(); }
+  }
+  $("copyAddr").addEventListener("click", function(){
+    var lbl = $("copyLbl"), addr = $("addr").textContent.trim();
+    copyText(addr, function(ok){
+      if(!ok){ try{ var r = document.createRange(); r.selectNodeContents($("addr")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }catch(e){} }
+      lbl.textContent = ok ? "Copied. Thank you!" : "Press and hold the address to copy";
+      setTimeout(function(){ lbl.textContent = "Copy address"; }, 2600);
+    });
+  });
+  /* ---------- events ---------- */
+  $("q").addEventListener("input", function(e){ S.q = e.target.value; renderList(); });
+  $("random").addEventListener("click", playRandom);
+  $("favBtn").addEventListener("click", toggleFav);
+  /* ---------- full screen ---------- */
+  function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function lockLandscape(){ try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function(){}); }catch(e){} }
+  function unlockOrient(){ try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){} }
+  function layoutPfs(){
+    if(!pfsOn) return;
+    if(NAT){ scr.style.width = scr.style.height = scr.style.transform = scr.style.transformOrigin = ""; return; }
+    var W = window.innerWidth, H = window.innerHeight;
+    if(H > W){  /* portrait: turn the picture sideways so it fills the screen */
+      scr.style.width = H + "px"; scr.style.height = W + "px";
+      scr.style.transformOrigin = "0 0"; scr.style.transform = "translate(" + W + "px,0) rotate(90deg)";
+    } else {
+      scr.style.width = W + "px"; scr.style.height = H + "px"; scr.style.transform = "none";
+    }
+  }
+  function enterPfs(){
+    if(pfsOn) return; pfsOn = true;
+    if(NAT){ try{ NAT.setFullscreen(true); }catch(e){} }
+    scr.classList.add("pfs"); document.body.classList.add("pfs-lock"); layoutPfs();
+    try{ history.pushState({ nzfs:1 }, ""); }catch(e){}
+  }
+  function leavePfs(fromPop){
+    if(!pfsOn) return; pfsOn = false;
+    if(NAT){ try{ NAT.setFullscreen(false); }catch(e){} }
+    scr.classList.remove("pfs"); document.body.classList.remove("pfs-lock");
+    scr.style.width = scr.style.height = scr.style.transform = scr.style.transformOrigin = "";
+    if(!fromPop){ try{ if(history.state && history.state.nzfs) history.back(); }catch(e){} }
+  }
+  function enterFs(){
+    if(NAT){ enterPfs(); return; }
+    var f = scr.requestFullscreen || scr.webkitRequestFullscreen, p;
+    try{ p = f ? f.call(scr) : null; }catch(e){ p = null; }
+    if(!f){ enterPfs(); return; }
+    Promise.resolve(p).then(function(){
+      setTimeout(function(){ if(fsEl()) lockLandscape(); else enterPfs(); }, 350);
+    }, function(){ enterPfs(); });
+  }
+  function exitFs(){
+    if(fsEl()){ try{ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }catch(e){} }
+    leavePfs(false);
+  }
+  function onFsChange(){ if(!fsEl()) unlockOrient(); }
+  document.addEventListener("fullscreenchange", onFsChange); document.addEventListener("webkitfullscreenchange", onFsChange);
+  window.addEventListener("resize", layoutPfs); window.addEventListener("orientationchange", function(){ setTimeout(layoutPfs, 200); });
+  window.addEventListener("popstate", function(){ leavePfs(true); });
+  $("fsBtn").addEventListener("click", function(){ if(fsEl() || pfsOn) exitFs(); else enterFs(); });
+  $("fsx").addEventListener("click", exitFs);
+  video.addEventListener("dblclick", function(){ if(fsEl() || pfsOn) exitFs(); else enterFs(); });
+
+
+  /* ---------- computer: keyboard, mouse wheel, drag, volume ---------- */
+  scr.addEventListener("wheel", function(e){
+    if(!S.cur) return;
+    e.preventDefault();
+    Z.s = Math.max(1, Math.min(4, Z.s * (e.deltaY < 0 ? 1.12 : 1/1.12))); if(Z.s < 1.03) Z.s = 1;
+    clampPan(); applyZ(); ztoast(Z.s.toFixed(1) + "×"); zi = -1;
+  }, { passive:false });
+  var md = null;
+  scr.addEventListener("mousedown", function(e){
+    if(e.button !== 0 || Z.s <= 1 || (e.target.closest && e.target.closest("button,input"))) return;
+    md = { x:e.clientX, y:e.clientY, ox:Z.x, oy:Z.y }; zMoved = false;
+  });
+  window.addEventListener("mousemove", function(e){
+    if(md){
+      var dx = e.clientX - md.x, dy = e.clientY - md.y; if(Math.abs(dx) + Math.abs(dy) > 4) zMoved = true;
+      Z.x = md.ox + dx; Z.y = md.oy + dy; clampPan(); applyZ();
+    } else if(HOVER && scr.contains(e.target)) showCtl();
+  });
+  window.addEventListener("mouseup", function(){ if(md){ md = null; setTimeout(function(){ zMoved = false; }, 80); } });
+  $("vol").addEventListener("input", function(){ video.volume = +this.value; video.muted = video.volume === 0; $("muteX").style.opacity = video.muted ? "0.25" : "1"; });
+  function step(d){
+    var list = filtered(); if(!list.length) return;
+    var i = -1; if(S.cur) for(var k=0;k<list.length;k++) if(key(list[k]) === key(S.cur)) i = k;
+    var n = list[(i + d + list.length) % list.length];
+    play(n);
+    var a = document.querySelector('.ch[aria-current="true"]'); if(a && a.scrollIntoView) a.scrollIntoView({ block:"nearest" });
+  }
+  document.addEventListener("keydown", function(e){
+    var t = e.target, tag = t && t.tagName;
+    if(tag === "INPUT" || tag === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key;
+    if((k === " " || k === "Enter") && tag === "BUTTON") return;
+    if(k === " " || k === "k" || k === "K"){ e.preventDefault(); $("pp").click(); }
+    else if(k === "f" || k === "F"){ $("fs2").click(); }
+    else if(k === "m" || k === "M"){ $("mute").click(); }
+    else if(k === "z" || k === "Z"){ $("fit").click(); }
+    else if(k === "ArrowUp" || k === "ArrowDown"){ e.preventDefault(); step(k === "ArrowUp" ? -1 : 1); }
+    else if(k === "/"){ e.preventDefault(); $("q").focus(); }
+    else if(k === "Escape"){ if(pfsOn) exitFs(); }
+  });
+
+  /* ---------- opening screen: light CSS-only animation, never blocks the app ---------- */
+  (function(){
+    var intro = $("intro"); if(!intro) return;
+    var weak = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+    var over = false;
+    function finish(){
+      if(over) return; over = true; intro.classList.add("done");
+      setTimeout(function(){ if(intro.parentNode) intro.parentNode.removeChild(intro); }, 500);
+    }
+    intro.addEventListener("click", finish);
+    setTimeout(finish, weak ? 900 : 2300);   /* plain timer, no animation frames needed */
+  })();
+
+  /* ---------- start ---------- */
+  S.favs = store("nazara-favs") || [];
+  var t0s = store("nazara-tab");
+  if(t0s && (t0s==="saved" || ALL[t0s])) S.tab = t0s;
+  var startTab = S.tab;
+  (function(){ var c = COUNTRIES.filter(function(x){ return x.cc===S.tab; })[0]; if(c) S.region = c.r; })();
+  renderRegions(); renderCountries(); renderChips(); renderList(); renderFavs();
+  if(startTab !== "saved") ensure(startTab, function(ok){ if(ok){ renderCountries(); renderChips(); renderList(); } });
+})();
+</script>
+</body>
+</html>
