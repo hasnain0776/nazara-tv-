@@ -8,7 +8,7 @@
 
 [![Website](https://img.shields.io/badge/Website-nazara--tv.netlify.app-00B4FF?style=for-the-badge)](https://nazara-tv.netlify.app)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Android-9A5CFF?style=for-the-badge)](#build-the-android-apk)
-[![Channels](https://img.shields.io/badge/Channels-1,800%2B-FF4F8B?style=for-the-badge)](#features)
+[![Channels](https://img.shields.io/badge/Channels-3,100%2B-FF4F8B?style=for-the-badge)](#features)
 [![License](https://img.shields.io/badge/License-MIT-black?style=for-the-badge)](LICENSE)
 
 [Open the website](https://nazara-tv.netlify.app) · [Report an issue](../../issues) · [Star this repo](../../stargazers)
@@ -19,7 +19,7 @@
 
 ## About
 
-Nazara TV is a free live-TV website and Android app with **1,800+ channels from 31 countries**, with a focus on Pakistani and Indian channels: news, drama, kids, sports, music and more. It has a Netflix-style black and red design, a big custom player and runs well on low-end phones.
+Nazara TV is a free live-TV website and Android app with **3,100+ channels from 114 countries**, with a focus on Pakistani and Indian channels: news, drama, kids, sports, music and more. It has a Netflix-style black and red design, a big custom player and runs well on low-end phones.
 
 - Website: https://nazara-tv.netlify.app
 - Android package: `com.nazara.tv`
@@ -28,7 +28,7 @@ Nazara TV is a free live-TV website and Android app with **1,800+ channels from 
 ## Screenshots
 
 <p align="center">
-  <img src="marketing/nazara-tv-feature-graphic-1024x500.png" alt="Nazara TV: free live TV from 31 countries" width="100%">
+  <img src="marketing/nazara-tv-feature-graphic-1024x500.png" alt="Nazara TV: free live TV from 114 countries" width="100%">
 </p>
 
 <table>
@@ -36,7 +36,7 @@ Nazara TV is a free live-TV website and Android app with **1,800+ channels from 
     <td><img src="marketing/nazara-tv-1-intro.png" alt="Nazara TV intro screen" width="190"></td>
     <td><img src="marketing/nazara-tv-2-channel-grid.png" alt="Compact two-column channel grid" width="190"></td>
     <td><img src="marketing/nazara-tv-3-search.png" alt="Search across all countries" width="190"></td>
-    <td><img src="marketing/nazara-tv-4-countries.png" alt="31 countries by region" width="190"></td>
+    <td><img src="marketing/nazara-tv-4-countries.png" alt="114 countries by region" width="190"></td>
     <td><img src="marketing/nazara-tv-5-support.png" alt="Support the developer section" width="190"></td>
   </tr>
 </table>
@@ -49,11 +49,11 @@ Nazara TV is a free live-TV website and Android app with **1,800+ channels from 
 
 ## Interesting things about Nazara TV
 
-- **The whole site is one file.** About 550 KB of HTML, CSS, JavaScript and all 1,864 channels, with no backend and no sign-up.
-- **It starts fast.** Video plays after roughly a second of buffer, and if a stream fails it quietly tries backups, including YouTube streams, before giving up.
+- **The whole site is one file.** About 850 KB of HTML, CSS, JavaScript and all 3,193 channels, with no backend and no sign-up.
+- **It starts fast.** Video plays after roughly a second of buffer, and if a stream fails it quietly tries the channel's backup streams, including YouTube ones, before giving up. Hundreds of channels carry two or more sources.
 - **It cleans itself.** A channel that fails on your device is hidden for 3 days, so you stop tapping dead links.
 - **Every channel has a link.** Share `?ch=pk:Channel Name` and it opens straight on that channel.
-- **One search, 31 countries.** Search all countries at once, or only the country you are in.
+- **One search, 114 countries.** Search all countries at once, or only the country you are in.
 - **Built for phones.** It keeps the screen awake while you watch, pre-connects to a channel's server the moment you touch it, and handles pull-to-refresh so it does not interrupt a stream.
 - **The app updates itself.** The Android app loads the website, so every site update reaches it without a new APK.
 - **Honest design.** Free, no ads, and the Support section includes a rotating set of blunt quotes about why small free projects need help to survive.
@@ -65,7 +65,7 @@ Nazara TV is a free live-TV website and Android app with **1,800+ channels from 
 |---|---|
 | **Fast start** | Playback begins after about a second of video and keeps buffering in the background. Backup streams are tried automatically. |
 | **Compact channel grid** | Two-column cards on phones with logo tiles and a favorite heart on every channel. |
-| **31 countries** | Pakistan, India, Afghanistan, Iran, Saudi Arabia, UK, Germany, France and more, with flags and logos. |
+| **114 countries** | Pakistan, India, Afghanistan, Iran, Saudi Arabia, UK, Germany and more across Asia, Africa and Europe, with flags and logos. |
 | **Self-cleaning list** | Channels that fail on your device are hidden for 3 days. Offline channels show a friendly message. |
 | **Custom player** | Theater mode, zoom (Fit, Fill, 1.5x, 2x, 3x), picture-in-picture, full screen and landscape. |
 | **Favorites and recents** | Saved on the device, no account needed. |

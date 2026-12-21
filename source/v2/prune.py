@@ -1,30 +1,50 @@
-import json,re
-d=json.load(open('data.json'))
+import json,re,glob,os
+base=json.load(open('data.json'))  # raw channel data (iptv-org based)
+names=json.load(open('zx_names.json'))
+ZD='zepix-data/'  # per-country JSON files from Haroon07-sys/zepix
 KEEP=["pk","in","af","ir","sa","bd","lk","np","tr","ae","qa","kw","iq","jo","id","eg","ng","ke","za","ma","dz","et","gh","gb","de","fr","it","es","ru","nl","pl"]
-CAP={"in":450}
+NEW=[c for c in sorted(names) if c not in KEEP and os.path.exists(ZD+c+'.json')]
+CAP={"in":450}; NEWCAP=40; MAXS=4
 PRIO={"News":0,"Drama & Entertainment":1,"Movies":2,"Sports":3,"Kids":4,"Music":5,"General":6,"Religious":7}
-out={};stats={}
-for cc in KEEP:
-    seen=set();rows=[]
-    for i,x in enumerate(d[cc]):
+def qh(y):
+    m=re.match(r'(\d+)p',y.get('q',''));return int(m.group(1)) if m else 0
+def nk(n): return re.sub(r'[^a-z0-9]','',re.sub(r'\b(hd|sd|fhd|tv|channel)\b','',n.lower()))
+def build(cc,src,cap):
+    groups={};order=[]
+    for i,x in enumerate(src):
         if x.get('g'): continue
         if not (x.get('l') or x.get('l2')): continue
         s=[u for u in x['s'] if u.startswith('https:')]
-        if not s and not x.get('y'): continue
-        k=x['n'].strip().lower()
-        if k in seen: continue
-        seen.add(k)
-        y=dict(x); y['s']=s
-        rows.append((i,y))
-    n0=len(rows)
-    cap=CAP.get(cc)
+        yt=x.get('y') or []
+        if not s and not yt: continue
+        k=nk(x['n']) or x['n'].lower()
+        if k in groups:
+            g=groups[k]
+            for u in s:
+                if u not in g['s']: g['s'].append(u)
+            for v in yt:
+                if v not in g.setdefault('y',[]): g['y'].append(v)
+            if not g.get('q') and x.get('q'): g['q']=x['q']
+            continue
+        y=dict(x); y['s']=list(dict.fromkeys(s))
+        if yt: y['y']=list(yt)
+        groups[k]=y; order.append(k)
+    rows=[groups[k] for k in order]
+    for r in rows: r['s']=r['s'][:MAXS]
     if cap and len(rows)>cap:
-        def qh(y):
-            m=re.match(r'(\d+)p',y.get('q',''));return int(m.group(1)) if m else (480 if y.get('y') else 0)
-        pick=sorted(rows,key=lambda r:(PRIO.get(r[1]['c'],6),-min(qh(r[1]),1080),r[0]))[:cap]
-        rows=sorted(pick,key=lambda r:r[0])
-    out[cc]=[r[1] for r in rows]
-    stats[cc]=(len(d[cc]),n0,len(out[cc]))
-for k,v in stats.items(): print(k,v)
-print(sum(v[2] for v in stats.values()),'channels',len(out),'countries')
+        # more fallback streams first, then category usefulness, then quality, keep original order for ties
+        idx={id(r):i for i,r in enumerate(rows)}
+        rows=sorted(rows,key=lambda r:(-min(len(r['s'])+len(r.get('y',[])),3),PRIO.get(r.get('c'),6),-min(qh(r),1080),idx[id(r)]))[:cap]
+        rows.sort(key=lambda r:idx[id(r)])
+    return rows
+out={};st={}
+for cc in KEEP:
+    out[cc]=build(cc,base[cc],CAP.get(cc)); st[cc]=len(out[cc])
+for cc in NEW:
+    rows=build(cc,json.load(open(ZD+cc+'.json')),NEWCAP)
+    if rows: out[cc]=rows; st[cc]=len(rows)
+tot=sum(st.values()); multi=sum(1 for v in out.values() for r in v if len(r['s'])+len(r.get('y',[]))>=2)
+print(len(out),'countries',tot,'channels','with 2+ sources:',multi)
 json.dump(out,open('data.min.json','w'),separators=(',',':'),ensure_ascii=False)
+json.dump({c:[names[c][0],names[c][1]] for c in NEW if c in out},open('newmeta.json','w'),ensure_ascii=False)
+print(st['pk'],st['in'],[ (c,st[c]) for c in NEW[:12]])
