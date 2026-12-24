@@ -1,10 +1,10 @@
 import json,re,glob,os
-base=json.load(open('data.json'))  # raw channel data (iptv-org based)
+base=json.load(open('data.json'))
 names=json.load(open('zx_names.json'))
-ZD='zepix-data/'  # per-country JSON files from Haroon07-sys/zepix
+ZD='/home/claude/haroon07-sys/zepix/data/'
 KEEP=["pk","in","af","ir","sa","bd","lk","np","tr","ae","qa","kw","iq","jo","id","eg","ng","ke","za","ma","dz","et","gh","gb","de","fr","it","es","ru","nl","pl"]
 NEW=[c for c in sorted(names) if c not in KEEP and os.path.exists(ZD+c+'.json')]
-CAP={"in":450}; NEWCAP=40; MAXS=4
+CAP={"in":450}; NEWCAP=80; MAXS=4
 PRIO={"News":0,"Drama & Entertainment":1,"Movies":2,"Sports":3,"Kids":4,"Music":5,"General":6,"Religious":7}
 def qh(y):
     m=re.match(r'(\d+)p',y.get('q',''));return int(m.group(1)) if m else 0

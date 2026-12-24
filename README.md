@@ -49,7 +49,7 @@ Nazara TV is a free live-TV website and Android app with **3,100+ channels from 
 
 ## Interesting things about Nazara TV
 
-- **The whole site is one file.** About 850 KB of HTML, CSS, JavaScript and all 3,193 channels, with no backend and no sign-up.
+- **The whole site is one file.** About 950 KB of HTML, CSS, JavaScript and all 3,486 channels, with no backend and no sign-up.
 - **It starts fast.** Video plays after roughly a second of buffer, and if a stream fails it quietly tries the channel's backup streams, including YouTube ones, before giving up. Hundreds of channels carry two or more sources.
 - **It cleans itself.** A channel that fails on your device is hidden for 3 days, so you stop tapping dead links.
 - **It keeps stocking itself.** Once a day the app quietly pulls public playlists and adds extra backup streams to channels it already has. The last stream that worked is tried first next time, and hidden channels are re-checked daily.
