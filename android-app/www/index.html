@@ -624,6 +624,9 @@ var NAT = window.NazaraNative || null;
 if(NAT) document.body.classList.add("nat");
 var SECURE = location.protocol === "https:" && !NAT;
 var PRE = 1.2, REB = 3;
+/* Optional Cloudflare Worker (see worker/hls-proxy.js). When set, plain-http streams are tried through it as a last fallback. */
+var PROXY = "";
+var GOOD = store("nazara-good") || {};
 var phase = "idle", pollT = null, ctlT = null, recov = { net:0, media:0, last:0 };
 var ctl = $("ctl"), bufBox = $("buf"), bufTxt = $("bufTxt"), lastEnd = -1, lastEndAt = 0;
 var ERR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01"/><path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
@@ -695,7 +698,11 @@ function buildList(ch){
       if(!SECURE) plain.push({ u:u, t:9000 });
     }
   });
-  return sec.concat(guess, plain);
+  var all = sec.concat(guess, plain);
+  if(PROXY) ch.s.forEach(function(u){ if(/^http:/i.test(u)) all.push({ u:PROXY + "?url=" + encodeURIComponent(u), t:9000, raw:u }); });
+  var g = GOOD[key(ch)];
+  if(g){ for(var i = 1; i < all.length; i++){ if((all[i].raw || all[i].u) === g){ all.unshift(all.splice(i, 1)[0]); break; } } }
+  return all;
 }
 var wake = null;
 function keepAwake(on){
@@ -709,6 +716,7 @@ function beginPlay(){
   if(phase === "playing") return;
   stopPoll(); phase = "playing"; setBuf(false); hideOverlay();
   markAlive(S.cur);
+  try{ var cs = S.list[S.srcIdx]; if(cs){ GOOD[key(S.cur)] = cs.raw || cs.u; store("nazara-good", GOOD); } }catch(e){}
   var p = video.play(); if(p && p.catch) p.catch(function(){});
   keepAwake(true); showCtl(); startWatch();
 }
@@ -742,7 +750,7 @@ function startWatch(){
 }
 function loadSource(token){
   var src = S.list[S.srcIdx], url = src.u;
-  showOverlay("loading", "Loading", S.cur.n + (S.list.length > 1 ? " \u00B7 source " + (S.srcIdx + 1) + " of " + S.list.length : ""));
+  showOverlay("loading", S.srcIdx ? "Switching stream\u2026" : "Loading", S.cur.n + (S.list.length > 1 ? " \u00B7 stream " + (S.srcIdx + 1) + " of " + S.list.length : ""));
   clearTimeout(failTimer);
   failTimer = setTimeout(function(){ nextSource(token); }, src.t);
   recov = { net:0, media:0, last:0 };
@@ -895,6 +903,147 @@ function play(ch){
   if(!S.list.length){ playYT(ch); return; }
   loadSource(S.token);
 }
+
+/* ---------- stream merger: keeps every channel stocked with backup streams ---------- */
+var MSRC = [
+  ["https://iptv-org.github.io/iptv/countries/pk.m3u", "pk"],
+  ["https://iptv-org.github.io/iptv/countries/in.m3u", "in"],
+  ["https://raw.githubusercontent.com/iptv-org/iptv/master/streams/pk.m3u", "pk"],
+  ["https://raw.githubusercontent.com/AyaanKhan0111/IPTV/main/playlists/SouthAsia.m3u", ""],
+  ["https://raw.githubusercontent.com/shocklele/Collect-IPTV/main/best_sorted.m3u", ""],
+  ["https://raw.githubusercontent.com/Rayyan98/my-curated-iptv/refs/heads/main/real_data/main_working.m3u", ""],
+  ["https://raw.githubusercontent.com/sunilprregmi/teststreams/main/playlists/pakistan.m3u", "pk"],
+  ["https://raw.githubusercontent.com/sunilprregmi/teststreams/main/playlists/india.m3u", "in"],
+  ["https://raw.githubusercontent.com/rajaworks26/iptv-combined/main/pakistan.m3u", "pk"],
+  ["https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", ""]
+];
+/* Official-looking https streams for Pakistani channels, added as extra fallbacks. */
+var SEEDS = { pk: {
+  "Hum TV": ["https://g4wlkwx8l23a-hls-live.5centscdn.com/HUM/271ddf829afeece44d8732757fba1a66.sdp/playlist_dvr.m3u8", "https://drk6xq0vhn.gpcdn.net/hls/hum_tv.m3u8", "https://cdn4.mjunoon.tv:8087/streamtest/82M/chunks.m3u8"],
+  "Geo News": ["https://jk3lz82elw79-hls-live.5centscdn.com/GEONEWS/3500ba09d0538297440ca620c9dd46bf.sdp/playlist.m3u8", "https://cdn07isb.tamashaweb.com:8087/jazzauth/vsat-geonews-abr/live/vsat-93H/chunks_dvr_timeshift-0-3600.m3u8"],
+  "Geo Entertainment": ["https://jk3lz82elw79-hls-live.5centscdn.com/harPalGeo/955ad3298db330b5ee880c2c9e6f23a0.sdp/playlist.m3u8"],
+  "Dunya News": ["https://imob.dunyanews.tv/livehd/ngrp:dunyalivehd_2_all/playlist.m3u8", "https://intl.dunyanews.tv/livehd/ngrp:dunyalivehd_2_all/playlist.m3u8", "https://ukintl.dunyanews.tv/liveuk/ngrp:dunyalive_all/playlist.m3u8"],
+  "ARY News": ["https://cdn22lhr.tamashaweb.com:8087/jazzauth/ARYnews-abr/playlist.m3u8"],
+  "Aaj News": ["https://cdn02khi.tamashaweb.com:8087/jazzauth/AajNews-abr/playlist.m3u8", "https://playlive.goonj.pk/aajnewsweb_480p/index.m3u8"],
+  "Samaa TV": ["https://vodzong.mjunoon.tv:8087/streamtest/SAMAA-173/playlist.m3u8", "https://cdn22lhr.tamashaweb.com:8087/jazzauth/samaaTV-abr/playlist.m3u8"],
+  "PTV Home": ["https://ptvstream1.nayatel.com:8096/transcoder/ptvhometrc_source/playlist.m3u8", "https://live.ptv.com.pk/live/stream/ptvhome/playlist.m3u8"],
+  "PTV Sports": ["https://tvsen5.aynaott.com/PtvSports/index.m3u8"],
+  "A-Plus TV": ["https://cdn4.mjunoon.tv:8087/streamtest/118M/chunks.m3u8"],
+  "Aaj Entertainment": ["https://ml-pull-dvc-myco.io:2096/AAJ_ENTERTAINMENT/index.m3u8"],
+  "Express Entertainment": ["https://ml-pull-dvc-myco.io:2096/EXPRESS_ENTERTAINMENT/index.m3u8"]
+} };
+var MAXS = 6, MKEY = "nazara-merge", MTTL = 864e5;
+function nkey(n){ return String(n || "").toLowerCase().replace(/\b(hd|sd|fhd|tv|channel)\b/g, "").replace(/[^a-z0-9]/g, ""); }
+var CIDX = null;
+function chIndex(){
+  if(CIDX) return CIDX;
+  CIDX = { by:{}, all:{} };
+  Object.keys(ALL).forEach(function(cc){
+    var m = CIDX.by[cc] = {};
+    (ALL[cc] || []).forEach(function(ch){ var k = nkey(ch.n); if(!k) return; if(!m[k]) m[k] = ch; (CIDX.all[k] = CIDX.all[k] || []).push(ch); });
+  });
+  return CIDX;
+}
+function parseM3U(text, dcc){
+  var out = [], lines = text.split(/\r?\n/), cur = null;
+  for(var i = 0; i < lines.length; i++){
+    var l = lines[i].trim();
+    if(!l) continue;
+    if(l.indexOf("#EXTINF") === 0){
+      var id = (l.match(/tvg-id="([^"]*)"/) || [])[1] || "", nm = l.substring(l.lastIndexOf(",") + 1).trim() || (l.match(/tvg-name="([^"]*)"/) || [])[1] || "";
+      var cm = id.match(/\.([a-z]{2})(?:@|$)/i);
+      cur = { n:nm, cc:cm ? cm[1].toLowerCase() : dcc };
+    } else if(l.charAt(0) !== "#" && cur){
+      if(/^https?:\/\//i.test(l)){ cur.u = l; out.push(cur); }
+      cur = null;
+    }
+  }
+  return out;
+}
+function addUrl(ch, u){
+  if(!/^https:/i.test(u) && !(PROXY && /^http:/i.test(u))) return false;
+  if(ch.s.indexOf(u) >= 0 || ch.s.length >= MAXS) return false;
+  ch.s.push(u); return true;
+}
+function matchCh(e){
+  var ix = chIndex(), k = nkey(e.n); if(!k) return null;
+  if(e.cc && ix.by[e.cc]) return ix.by[e.cc][k] || null;
+  var a = ix.all[k]; return a && a.length === 1 ? a[0] : null;
+}
+var MADD = {};
+function applyEntries(list){
+  var n = 0;
+  list.forEach(function(e){
+    var ch = matchCh(e); if(!ch) return;
+    if(addUrl(ch, e.u)){ n++; var k = ch.cc + "|" + ch.n; (MADD[k] = MADD[k] || []).push(e.u); }
+  });
+  return n;
+}
+function applySeeds(){
+  var ix = chIndex();
+  Object.keys(SEEDS).forEach(function(cc){
+    Object.keys(SEEDS[cc]).forEach(function(nm){
+      var ch = (ix.by[cc] || {})[nkey(nm)]; if(!ch) return;
+      SEEDS[cc][nm].forEach(function(u){ addUrl(ch, u); });
+    });
+  });
+}
+function loadMergeCache(){
+  var c = store(MKEY); if(!c || !c.map) return 0;
+  var ix = chIndex(), n = 0;
+  Object.keys(c.map).forEach(function(k){
+    var p = k.indexOf("|"), cc = k.slice(0, p), nm = k.slice(p + 1), ch = (ALL[cc] || []).filter(function(x){ return x.n === nm; })[0];
+    if(ch) c.map[k].forEach(function(u){ if(addUrl(ch, u)) n++; });
+  });
+  return n;
+}
+function fetchText(u, ms){
+  return new Promise(function(res, rej){
+    var done = false, ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function(){ if(!done){ done = true; try{ ctl && ctl.abort(); }catch(e){} rej(new Error("timeout")); } }, ms);
+    fetch(u, ctl ? { signal:ctl.signal, cache:"no-cache" } : { cache:"no-cache" }).then(function(r){
+      if(!r.ok) throw new Error("http " + r.status);
+      return r.text();
+    }).then(function(x){ if(!done){ done = true; clearTimeout(t); res(x); } }, function(e){ if(!done){ done = true; clearTimeout(t); rej(e); } });
+  });
+}
+function mergeSources(){
+  if(!window.fetch || !window.Promise || navigator.onLine === false) return;
+  var c = store(MKEY);
+  if(c && Date.now() - c.ts < MTTL) return;
+  var pending = MSRC.length, total = 0;
+  function fin(){
+    if(--pending) return;
+    var map = {}, keys = Object.keys(MADD).slice(0, 1500);
+    keys.forEach(function(k){ map[k] = MADD[k].slice(0, MAXS); });
+    store(MKEY, { ts:Date.now(), map:map, added:total });
+    reviveDead();
+  }
+  MSRC.forEach(function(s){
+    fetchText(s[0], 20000).then(function(txt){ total += applyEntries(parseM3U(txt, s[1])); }).then(fin, fin);
+  });
+}
+/* Once a day, quietly re-check channels that were hidden as offline. A channel comes back as soon as one of its playlists loads. */
+function reviveDead(){
+  var last = store("nazara-revive") || 0;
+  if(Date.now() - last < 864e5 || !window.fetch) return;
+  store("nazara-revive", Date.now());
+  var byKey = {}; Object.keys(ALL).forEach(function(cc){ (ALL[cc] || []).forEach(function(ch){ byKey[key(ch)] = ch; }); });
+  var todo = Object.keys(DEAD).filter(function(k){ return Date.now() - DEAD[k] > 864e5 && byKey[k]; }).slice(0, 20);
+  todo.forEach(function(k){
+    var ch = byKey[k], us = ch.s.filter(function(u){ return /^https:/i.test(u); }).slice(0, 3);
+    (function tryOne(i){
+      if(i >= us.length) return;
+      fetchText(us[i], 6000).then(function(x){ if(x.indexOf("#EXTM3U") === 0) markAlive(ch); else tryOne(i + 1); }, function(){ tryOne(i + 1); });
+    })(0);
+  });
+}
+if(/[?&]debug=1/.test(location.search)) window.__NZ = { ALL:ALL };
+(function(){
+  chIndex(); applySeeds(); loadMergeCache();
+  setTimeout(mergeSources, 3500);
+})();
+
 var warmed = {};
 function warm(ch){
   try{

@@ -52,6 +52,8 @@ Nazara TV is a free live-TV website and Android app with **3,100+ channels from 
 - **The whole site is one file.** About 850 KB of HTML, CSS, JavaScript and all 3,193 channels, with no backend and no sign-up.
 - **It starts fast.** Video plays after roughly a second of buffer, and if a stream fails it quietly tries the channel's backup streams, including YouTube ones, before giving up. Hundreds of channels carry two or more sources.
 - **It cleans itself.** A channel that fails on your device is hidden for 3 days, so you stop tapping dead links.
+- **It keeps stocking itself.** Once a day the app quietly pulls public playlists and adds extra backup streams to channels it already has. The last stream that worked is tried first next time, and hidden channels are re-checked daily.
+- **Optional proxy.** A ready-made Cloudflare Worker in `worker/` lets http-only streams play on the https site.
 - **Every channel has a link.** Share `?ch=pk:Channel Name` and it opens straight on that channel.
 - **One search, 114 countries.** Search all countries at once, or only the country you are in.
 - **Built for phones.** It keeps the screen awake while you watch, pre-connects to a channel's server the moment you touch it, and handles pull-to-refresh so it does not interrupt a stream.
@@ -89,6 +91,7 @@ site/                         The website to upload to Netlify (index.html + ico
 source/v2/                    Source for the current design (template, data, prune script)
 marketing/                    Logo and store pictures
 tools/                        Stream checker script and public stream candidates
+worker/                       Optional Cloudflare Worker proxy for http-only streams
 ```
 
 ## Update the website
