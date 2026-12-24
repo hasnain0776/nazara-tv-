@@ -31,10 +31,21 @@ def build(cc,src,cap):
         groups[k]=y; order.append(k)
     rows=[groups[k] for k in order]
     for r in rows: r['s']=r['s'][:MAXS]
+    MUST=("Kids","Drama & Entertainment")
+    must=[r for r in rows if r.get('c') in MUST]; rest=[r for r in rows if r.get('c') not in MUST]
+    keep=[r for r in rows if r.get('c') in ('Kids','Drama & Entertainment')]
+    if cap and len(rows)>cap:
+        keep=max(0,cap-len(must)); idx0={id(r):i for i,r in enumerate(rows)}
+        rest=sorted(rest,key=lambda r:(-min(len(r['s'])+len(r.get('y',[])),3),PRIO.get(r.get('c'),6),-min(qh(r),1080),idx0[id(r)]))[:keep]
+        rows=sorted(must+rest,key=lambda r:idx0[id(r)])
+    return rows
+    keep=[r for r in rows if r.get('c') in ('Kids','Drama & Entertainment')]
     if cap and len(rows)>cap:
         # more fallback streams first, then category usefulness, then quality, keep original order for ties
         idx={id(r):i for i,r in enumerate(rows)}
-        rows=sorted(rows,key=lambda r:(-min(len(r['s'])+len(r.get('y',[])),3),PRIO.get(r.get('c'),6),-min(qh(r),1080),idx[id(r)]))[:cap]
+        rest=[r for r in rows if r not in keep]
+        rest=sorted(rest,key=lambda r:(-min(len(r['s'])+len(r.get('y',[])),3),PRIO.get(r.get('c'),6),-min(qh(r),1080),idx[id(r)]))[:max(0,cap-len(keep))]
+        rows=keep+rest
         rows.sort(key=lambda r:idx[id(r)])
     return rows
 out={};st={}
