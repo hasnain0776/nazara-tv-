@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Free live TV from around the world. No ads, no sign-up. News, sports, drama, kids and more.">
+<meta name="description" content="Free live TV from around the world. No sign-up. Supported by ads. News, sports, drama, kids and more.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Nazara TV">
-<meta property="og:description" content="Free live TV from around the world. No ads, no sign-up. News, sports, drama, kids and more.">
+<meta property="og:description" content="Free live TV from around the world. No sign-up. Supported by ads. News, sports, drama, kids and more.">
 <meta property="og:site_name" content="Nazara TV">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Nazara TV">
-<meta name="twitter:description" content="Free live TV from around the world. No ads, no sign-up. News, sports, drama, kids and more.">
+<meta name="twitter:description" content="Free live TV from around the world. No sign-up. Supported by ads. News, sports, drama, kids and more.">
 <title>Nazara TV</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%22-37%20-63%20440%20440%22%3E%3Crect%20x%3D%22-37%22%20y%3D%22-63%22%20width%3D%22440%22%20height%3D%22440%22%20rx%3D%2290%22%20fill%3D%22%230a0a0a%22/%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fa%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2300F5C6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2300B4FF%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22fb%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239A5CFF%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236A7DFF%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22fc%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FF4FB4%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FF3A52%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill%3D%22url%28%23fa%29%22%20d%3D%22M26.1%2014.7Q0.0%200.0%200.0%2030.0L0.0%20204.0Q0.0%20234.0%2026.1%20219.3L169.7%20138.6Q208.0%20117.0%20169.7%2095.4Z%22/%3E%3Cpath%20fill%3D%22url%28%23fb%29%22%20fill-opacity%3D%22.86%22%20d%3D%22M105.1%2014.7Q79.0%200.0%2079.0%2030.0L79.0%20204.0Q79.0%20234.0%20105.1%20219.3L248.7%20138.6Q287.0%20117.0%20248.7%2095.4Z%22/%3E%3Cpath%20fill%3D%22url%28%23fc%29%22%20fill-opacity%3D%22.88%22%20d%3D%22M184.1%2014.7Q158.0%200.0%20158.0%2030.0L158.0%20204.0Q158.0%20234.0%20184.1%20219.3L327.7%20138.6Q366.0%20117.0%20327.7%2095.4Z%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -343,6 +343,16 @@ body.theater .sp{margin-top:30px}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .intro .ib i{width:100%}
 }
+
+.adbar{display:flex;flex-direction:column;align-items:center;gap:2px;margin:10px 0 2px}
+.adbar .adl,.admodal .adl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a8fa3)}
+.adbar iframe{border:0;width:320px;height:50px;max-width:100%;background:transparent;display:block}
+.admodal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.admodal.on{display:flex}
+.admodal .box{background:#15171f;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%;position:relative}
+.admodal iframe{border:0;width:300px;height:250px;max-width:100%;background:#fff;border-radius:6px;display:block}
+.admodal .x{align-self:flex-end;min-width:96px;height:30px;border-radius:15px;border:0;background:rgba(255,255,255,.1);color:#fff;font:600 13px system-ui,sans-serif;cursor:not-allowed;opacity:.7}
+.admodal .x.ready{background:#e50914;opacity:1;cursor:pointer}
 </style>
 </head>
 <body class="boot">
@@ -414,6 +424,7 @@ body.theater .sp{margin-top:30px}
           </div>
         </div>
       </div>
+      <div class="adbar" id="adTop" aria-label="Advertisement"><span class="adl">Ad</span><div id="adTopSlot"></div></div>
       <div class="kbd" aria-hidden="true"><span><kbd>Space</kbd> Play / pause</span><span><kbd>F</kbd> Full screen</span><span><kbd>M</kbd> Mute</span><span><kbd>Z</kbd> Zoom</span><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Change channel</span><span><kbd>/</kbd> Search</span><span><kbd>T</kbd> Theme</span><span><kbd>Esc</kbd> Exit</span></div>
     </div>
 
@@ -452,7 +463,7 @@ body.theater .sp{margin-top:30px}
       <div class="sp-stats">
         <div><b id="spCh">0</b><span>Channels</span></div>
         <div><b id="spCo">0</b><span>Countries</span></div>
-        <div><b>0</b><span>Ads</span></div>
+        <div><b>0</b><span>Sign-ups</span></div>
         <div><b>Free</b><span>Forever</span></div>
       </div>
     </div>
@@ -508,6 +519,7 @@ body.theater .sp{margin-top:30px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<div class="admodal" id="adModal" role="dialog" aria-modal="true" aria-label="Advertisement"><div class="box"><button type="button" class="x" id="adX" disabled>Close in 5</button><span class="adl">Ad</span><div id="adModalSlot"></div></div></div>
 <script>
 (function(){
 "use strict";
@@ -885,6 +897,7 @@ scr.addEventListener("click", function(e){
 });
 
 function play(ch){
+  adOnPlay();
   S.cur = ch; S.srcIdx = 0; S.token++; S.userPaused = false; S.list = buildList(ch);
   store("nazara-last", { cc:ch.cc, n:ch.n });
   pushRecent(ch); renderRecent();
@@ -903,6 +916,44 @@ function play(ch){
   if(!S.list.length){ playYT(ch); return; }
   loadSource(S.token);
 }
+
+
+/* ---------- ads (Adsterra banners, each in its own iframe so the two ad scripts never clash) ---------- */
+var AD = {
+  small: { key:"4b651c2119b57794bb7d9c150cba5091", w:320, h:50 },
+  box:   { key:"1cc0de081233ef344e8a31965cddd7d7", w:300, h:250 },
+  every: 4, wait: 5, count: 0, busy: false
+};
+function adFrame(a){
+  var f = document.createElement("iframe");
+  f.width = a.w; f.height = a.h; f.setAttribute("scrolling", "no"); f.setAttribute("title", "Advertisement");
+  f.srcdoc = "<!doctype html><html><body style=\"margin:0;background:transparent\"><scr" + "ipt>atOptions={'key':'" + a.key + "','format':'iframe','height':" + a.h + ",'width':" + a.w + ",'params':{}};</scr" + "ipt><scr" + "ipt data-cfasync=\"false\" src=\"https://bicea.org/22/" + a.key + "\"></scr" + "ipt></body></html>";
+  return f;
+}
+function adTopInit(){
+  var slot = $("adTopSlot"); if(!slot || slot.firstChild) return;
+  slot.appendChild(adFrame(AD.small));
+}
+function adBoxShow(){
+  if(AD.busy || document.fullscreenElement || document.webkitFullscreenElement) return false;
+  AD.busy = true;
+  var m = $("adModal"), slot = $("adModalSlot"), x = $("adX"), left = AD.wait;
+  slot.innerHTML = ""; slot.appendChild(adFrame(AD.box));
+  x.disabled = true; x.className = "x"; x.textContent = "Close in " + left;
+  m.className = "admodal on";
+  var t = setInterval(function(){
+    left--;
+    if(left > 0){ x.textContent = "Close in " + left; return; }
+    clearInterval(t); x.disabled = false; x.className = "x ready"; x.textContent = "Close \u2715";
+  }, 1000);
+  x.onclick = function(){ if(x.disabled) return; clearInterval(t); m.className = "admodal"; slot.innerHTML = ""; AD.busy = false; };
+  return true;
+}
+function adOnPlay(){
+  AD.count++;
+  if(AD.count % AD.every === 0) setTimeout(function(){ if(!adBoxShow()) AD.count--; }, 2500);
+}
+setTimeout(adTopInit, 1200);
 
 /* ---------- stream merger: keeps every channel stocked with backup streams ---------- */
 var MSRC = [
@@ -1364,13 +1415,13 @@ function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("o
   });
   var sh = $("spShare"), shl = $("spShareLbl");
   sh.addEventListener("click", function(){
-    var url = location.origin + location.pathname, text = "Watch free live TV from " + COUNTRIES.length + " countries on Nazara TV. No ads, no sign-up.";
+    var url = location.origin + location.pathname, text = "Watch free live TV from " + COUNTRIES.length + " countries on Nazara TV. Free, no sign-up.";
     shareOrCopy({ title:"Nazara TV", text:text, url:url }, function(ok, how){ flash(sh, shl, how === "shared" ? "Shared" : ok ? "Link copied" : url, ok ? "ok" : ""); });
   });
   var qs = [
     "Free TV isn't free. Someone pays for it. Right now that someone is one guy with a laptop.",
     "You watched for hours and paid nothing. Be the reason it stays that way.",
-    "No ads. No sign-up. No excuses. Just help keep the lights on.",
+    "No sign-up. No subscription. Just help keep the lights on.",
     "Servers don't run on good vibes. They run on support.",
     "Nobody remembers the viewers who took and left. Be the one who gave back.",
     "Every great free thing you use was funded by someone quietly. Be that someone.",
@@ -1378,7 +1429,7 @@ function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("o
     "Complaining about dead links is easy. Fixing them costs time and money. Help me do it.",
     "Free for you, expensive for me, worth it for all of us.",
     "One dollar won't change your life. A thousand of them will change this app.",
-    "Ads would have made this easy. I chose you instead. Don't let that be a mistake.",
+    "The ads help, but they don't cover everything. Your support keeps the lights on.",
     "Dead app, dead channels, dead dream. Or a few dollars and a living one. Your call.",
     "Wanting it free is fine. Letting it die is a choice.",
     "Built at night, fixed at dawn, free for everyone. Support the grind."

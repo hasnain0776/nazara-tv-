@@ -4,7 +4,7 @@
 
 # Nazara TV
 
-**Free live TV from around the world. No ads, no sign-up.**
+**Free live TV from around the world. No sign-up. Supported by ads.**
 
 [![Website](https://img.shields.io/badge/Website-nazara--tv.netlify.app-00B4FF?style=for-the-badge)](https://nazara-tv.netlify.app)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Android-9A5CFF?style=for-the-badge)](#build-the-android-apk)
@@ -58,7 +58,7 @@ Nazara TV is a free live-TV website and Android app with **3,100+ channels from 
 - **One search, 114 countries.** Search all countries at once, or only the country you are in.
 - **Built for phones.** It keeps the screen awake while you watch, pre-connects to a channel's server the moment you touch it, and handles pull-to-refresh so it does not interrupt a stream.
 - **The app updates itself.** The Android app loads the website, so every site update reaches it without a new APK.
-- **Honest design.** Free, no ads, and the Support section includes a rotating set of blunt quotes about why small free projects need help to survive.
+- **Honest design.** Free and ad-supported (small banner ads, never over the video), and the Support section includes a rotating set of blunt quotes about why small free projects need help to survive.
 - **Accessible.** Keyboard navigation, screen-reader labels and a reduced-motion mode that shortens the intro.
 
 ## Features
@@ -124,7 +124,7 @@ The editable source is in `source/v2/`. `prune.py` filters the raw channel data 
 
 ## Support the project
 
-Nazara TV is free and has no ads.
+Nazara TV is free to use and supported by small banner ads (Adsterra). It never asks you to sign up.
 
 - ⭐ **Star this repository** to help more people find it.
 - Share it with a friend or family member.
