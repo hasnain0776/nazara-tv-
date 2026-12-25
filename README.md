@@ -33,16 +33,16 @@ Nazara TV is a free live-TV website and Android app with **3,600+ channels from 
 
 <table>
   <tr>
-    <td><img src="marketing/nazara-tv-1-intro.png" alt="Nazara TV intro screen" width="190"></td>
-    <td><img src="marketing/nazara-tv-2-channel-grid.png" alt="Compact two-column channel grid" width="190"></td>
-    <td><img src="marketing/nazara-tv-3-search.png" alt="Search across all countries" width="190"></td>
-    <td><img src="marketing/nazara-tv-4-countries.png" alt="114 countries by region" width="190"></td>
-    <td><img src="marketing/nazara-tv-5-support.png" alt="Support the developer section" width="190"></td>
+    <td><img src="marketing/nazara-tv-2-live-player.png" alt="Live player" width="190"></td>
+    <td><img src="marketing/nazara-tv-3-backup-streams.png" alt="Automatic backup streams" width="190"></td>
+    <td><img src="marketing/nazara-tv-4-channel-grid.png" alt="Compact channel grid" width="190"></td>
+    <td><img src="marketing/nazara-tv-5-search.png" alt="Search across all countries" width="190"></td>
+    <td><img src="marketing/nazara-tv-6-countries.png" alt="114 countries by region" width="190"></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="marketing/nazara-tv-6-desktop.png" alt="Nazara TV on desktop with a big player and keyboard shortcuts" width="100%">
+  <img src="marketing/nazara-tv-8-desktop.png" alt="Nazara TV on desktop with a big player and keyboard shortcuts" width="100%">
 </p>
 
 ## Features
