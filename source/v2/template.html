@@ -344,6 +344,8 @@ body.theater .sp{margin-top:30px}
   .intro .ib i{width:100%}
 }
 
+.kidsmsg{margin:4px 0 12px;padding:12px 14px;border:1px solid rgba(229,9,20,.45);border-radius:14px;line-height:1.5;font-size:14px;background:rgba(229,9,20,.08)}
+.kidsmsg[hidden]{display:none}
 .adbar{display:flex;flex-direction:column;align-items:center;gap:2px;margin:10px 0 2px}
 .adbar .adl,.admodal .adl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a8fa3)}
 .adbar iframe{border:0;width:320px;height:50px;max-width:100%;background:transparent;display:block}
@@ -440,6 +442,7 @@ body.theater .sp{margin-top:30px}
       <div class="regions" id="regions" role="tablist" aria-label="Region"></div>
       <div class="countries" id="countries" role="tablist" aria-label="Country"></div>
       <div class="sh" id="listHead"><h3 id="listTitle">Channels</h3></div>
+      <p class="kidsmsg" id="kidsmsg" hidden>🧸 Kids don’t mind the language, they just need something good to watch. So here are kids’ channels from every country, all in one place.</p>
       <div class="chips" id="chips" role="group" aria-label="Category"></div>
       <div class="tools">
         <select id="sort" aria-label="Sort channels"><option value="default">Default order</option><option value="az">Name A to Z</option><option value="za">Name Z to A</option></select>
@@ -538,6 +541,7 @@ var CMETA = {
   dz:["Algeria","Africa"], et:["Ethiopia","Africa"], gh:["Ghana","Africa"],
   gb:["United Kingdom","Europe"], de:["Germany","Europe"], fr:["France","Europe"], it:["Italy","Europe"], es:["Spain","Europe"],
   ru:["Russia","Europe"], nl:["Netherlands","Europe"], pl:["Poland","Europe"],
+  bn:["Brunei","Asia"], mo:["Macau","Asia"], hk:["Hong Kong","Asia"],
   am:["Armenia","Asia"], az:["Azerbaijan","Asia"], bh:["Bahrain","Asia"], kh:["Cambodia","Asia"], cn:["China","Asia"], cy:["Cyprus","Asia"], ge:["Georgia","Asia"], il:["Israel","Asia"], jp:["Japan","Asia"], kz:["Kazakhstan","Asia"], kg:["Kyrgyzstan","Asia"], la:["Laos","Asia"], lb:["Lebanon","Asia"], my:["Malaysia","Asia"], mv:["Maldives","Asia"], mn:["Mongolia","Asia"], mm:["Myanmar","Asia"], kp:["North Korea","Asia"], om:["Oman","Asia"], ps:["Palestine","Asia"], ph:["Philippines","Asia"], sg:["Singapore","Asia"], kr:["South Korea","Asia"], sy:["Syria","Asia"], tw:["Taiwan","Asia"], tj:["Tajikistan","Asia"], th:["Thailand","Asia"], tm:["Turkmenistan","Asia"], uz:["Uzbekistan","Asia"], vn:["Vietnam","Asia"], ye:["Yemen","Asia"], ao:["Angola","Africa"], bj:["Benin","Africa"], bf:["Burkina Faso","Africa"], cm:["Cameroon","Africa"], cd:["Democratic Republic of the Congo","Africa"], gn:["Guinea","Africa"], ci:["Ivory Coast","Africa"], ly:["Libya","Africa"], ml:["Mali","Africa"], mz:["Mozambique","Africa"], ne:["Niger","Africa"], cg:["Republic of the Congo","Africa"], rw:["Rwanda","Africa"], sn:["Senegal","Africa"], so:["Somalia","Africa"], sd:["Sudan","Africa"], tz:["Tanzania","Africa"], tg:["Togo","Africa"], tn:["Tunisia","Africa"], ug:["Uganda","Africa"], al:["Albania","Europe"], at:["Austria","Europe"], by:["Belarus","Europe"], be:["Belgium","Europe"], ba:["Bosnia and Herzegovina","Europe"], bg:["Bulgaria","Europe"], hr:["Croatia","Europe"], cz:["Czech Republic","Europe"], dk:["Denmark","Europe"], ee:["Estonia","Europe"], fi:["Finland","Europe"], gr:["Greece","Europe"], hu:["Hungary","Europe"], is:["Iceland","Europe"], ie:["Ireland","Europe"], lv:["Latvia","Europe"], lt:["Lithuania","Europe"], lu:["Luxembourg","Europe"], mt:["Malta","Europe"], md:["Moldova","Europe"], mc:["Monaco","Europe"], me:["Montenegro","Europe"], mk:["North Macedonia","Europe"], no:["Norway","Europe"], pt:["Portugal","Europe"], ro:["Romania","Europe"], rs:["Serbia","Europe"], sk:["Slovakia","Europe"], si:["Slovenia","Europe"], se:["Sweden","Europe"], ch:["Switzerland","Europe"], ua:["Ukraine","Europe"]
 };
 var COUNTRIES = [];
@@ -622,10 +626,13 @@ function attachLogo(th, ch){
   im.addEventListener("error", next);
   im.src = tries[0]; th.appendChild(im);
 }
-function globalSearch(){ return !!S.q.trim() && S.scopeAll && S.tab !== "saved"; }
+function virt(){ return S.tab === "saved" || S.tab === "kids"; }
+function kidsAll(){ var o = []; COUNTRIES.forEach(function(c){ (ALL[c.cc] || []).forEach(function(ch){ if(ch.c === "Kids") o.push(ch); }); }); return o; }
+function globalSearch(){ return !!S.q.trim() && S.scopeAll && !virt(); }
 function fresh(f){ var a = ALL[f.cc] || []; for(var i = 0; i < a.length; i++) if(a[i].n === f.n) return a[i]; return f; }
 function items(){
   if(S.tab === "saved") return S.favs.map(fresh);
+  if(S.tab === "kids") return kidsAll();
   if(globalSearch()) return COUNTRIES.reduce(function(a, c){ return a.concat(ALL[c.cc] || []); }, []);
   return ALL[S.tab] || [];
 }
@@ -1227,7 +1234,7 @@ function restoreFocus(box){
   refocus = null;
 }
 function renderCountries(){
-  var box = $("countries"); box.innerHTML = "";
+  var box = $("countries"); box.innerHTML = ""; box.hidden = S.tab === "kids"; if(S.tab === "kids") return;
   function pill(id, label, count, fl){
     var b = el("button", "pill"); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("data-id", id);
     var sel = S.tab === id; b.setAttribute("aria-selected", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1;
@@ -1244,7 +1251,7 @@ function renderRegions(){
   var box = $("regions"); box.innerHTML = "";
   REGIONS.filter(function(r){ return COUNTRIES.some(function(c){ return c.r === r; }); }).forEach(function(r){
     var b = el("button", "", r); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("data-id", r);
-    var sel = S.region === r && S.tab !== "saved" || (S.tab === "saved" && S.region === r);
+    var sel = S.region === r && S.tab !== "kids";
     b.setAttribute("aria-selected", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1;
     b.addEventListener("click", function(){
       S.region = r;
@@ -1253,12 +1260,16 @@ function renderRegions(){
     });
     box.appendChild(b);
   });
+  var kb = el("button", "", "\uD83E\uDDF8 Kids"); kb.type = "button"; kb.setAttribute("role", "tab"); kb.setAttribute("data-id", "kids");
+  kb.setAttribute("aria-selected", S.tab === "kids" ? "true" : "false"); kb.tabIndex = S.tab === "kids" ? 0 : -1;
+  kb.addEventListener("click", function(){ choose("kids"); });
+  box.appendChild(kb);
   restoreFocus(box);
 }
 rovingTabs($("regions")); rovingTabs($("countries"));
 function choose(t){
   S.tab = t;
-  if(t !== "saved"){ var c = cinfo(t); if(c && c.r !== S.region){ S.region = c.r; renderRegions(); } }
+  if(t !== "saved" && t !== "kids"){ var c = cinfo(t); if(c && c.r !== S.region){ S.region = c.r; renderRegions(); } }
   S.cat = "All"; S.q = ""; $("q").value = ""; clearTimeout(qT);
   store("nazara-tab", t);
   renderCountries(); renderChips(); renderList();
@@ -1316,7 +1327,7 @@ function makeCard(ch){
   var po = el("span", "playov"), pi = el("span"); pi.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l14-8z"/></svg>'; po.appendChild(pi); th.appendChild(po);
   th.appendChild(el("span", "np", "Now playing"));
   var m = el("span", "meta2"); m.appendChild(el("b", "", ch.n));
-  m.appendChild(el("span", "cm", (S.tab === "saved" || globalSearch() ? cname(ch.cc) + " \u00B7 " : "") + ch.c + (ch.q ? " \u00B7 " + ch.q : "") + (ch.g ? " \u00B7 Region locked" : "") + (appOnly(ch) ? " \u00B7 App only" : "")));
+  m.appendChild(el("span", "cm", (virt() || globalSearch() ? cname(ch.cc) + " \u00B7 " : "") + ch.c + (ch.q ? " \u00B7 " + ch.q : "") + (ch.g ? " \u00B7 Region locked" : "") + (appOnly(ch) ? " \u00B7 App only" : "")));
   m.appendChild(vwEl(ch));
   b.appendChild(th); b.appendChild(m);
   b.addEventListener("click", function(){ playAndTop(ch); });
@@ -1330,8 +1341,9 @@ function makeCard(ch){
 }
 function renderList(){
   var list = filtered();
-  $("listTitle").textContent = S.tab === "saved" ? "Favorite channels" : globalSearch() ? "Search results" : cname(S.tab) + " channels";
-  $("scope").hidden = !S.q.trim() || S.tab === "saved";
+  $("listTitle").textContent = S.tab === "saved" ? "Favorite channels" : S.tab === "kids" ? "Kids channels" : globalSearch() ? "Search results" : cname(S.tab) + " channels";
+  $("scope").hidden = !S.q.trim() || virt();
+  $("kidsmsg").hidden = S.tab !== "kids";
   var ul = $("list"), cnt = $("count"); ul.innerHTML = ""; cnt.innerHTML = "";
   if(ul._io){ ul._io.disconnect(); ul._io = null; }
   function note(){
@@ -1670,7 +1682,7 @@ $("ver").textContent = VERSION;
 /* ---------- start ---------- */
 S.favs = (store("nazara-favs") || []).filter(function(f){ return f && f.cc && f.n; });
 var t0s = store("nazara-tab");
-if(t0s && (t0s === "saved" || ALL[t0s])) S.tab = t0s;
+if(t0s && (t0s === "saved" || t0s === "kids" || ALL[t0s])) S.tab = t0s;
 (function(){ var c = cinfo(S.tab); if(c) S.region = c.r; })();
 if(store("nazara-theater") && window.matchMedia && matchMedia("(min-width:1000px)").matches) setTheater(true, false);
 renderRegions(); renderCountries(); renderChips(); renderList(); renderFavs(); renderRecent(); updateFav();

@@ -8,7 +8,7 @@
 
 [![Website](https://img.shields.io/badge/Website-nazara--tv.netlify.app-00B4FF?style=for-the-badge)](https://nazara-tv.netlify.app)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Android-9A5CFF?style=for-the-badge)](#build-the-android-apk)
-[![Channels](https://img.shields.io/badge/Channels-3,600%2B-FF4F8B?style=for-the-badge)](#features)
+[![Channels](https://img.shields.io/badge/Channels-4,200%2B-FF4F8B?style=for-the-badge)](#features)
 [![License](https://img.shields.io/badge/License-MIT-black?style=for-the-badge)](LICENSE)
 
 [Open the website](https://nazara-tv.netlify.app) · [Report an issue](../../issues) · [Star this repo](../../stargazers)
@@ -19,7 +19,7 @@
 
 ## About
 
-Nazara TV is a free live-TV website and Android app with **3,600+ channels from 114 countries**, with a focus on Pakistani and Indian channels: news, drama, kids, sports, music and more. It has a Netflix-style black and red design and a custom player.
+Nazara TV is a free live-TV website and Android app with **4,200+ channels from 117 countries**, with a focus on Pakistani and Indian channels: news, drama, kids, sports, music and more. It has a Netflix-style black and red design and a custom player.
 
 - Website: https://nazara-tv.netlify.app
 - Android package: `com.nazara.tv`
@@ -48,7 +48,8 @@ Nazara TV is a free live-TV website and Android app with **3,600+ channels from 
 ## Features
 
 - **Fast start.** Video plays after about a second of buffering. If a stream fails, the next backup stream (including YouTube) is tried automatically.
-- **3,600+ channels, 114 countries.** Pakistan, India, Afghanistan, Iran, Saudi Arabia, UK, Germany and more, with flags and logos.
+- **4,200+ channels, 117 countries.** Pakistan, India, Afghanistan, Iran, Saudi Arabia, UK, Germany and more, with flags and logos.
+- **Kids section.** One tap shows kids and cartoon channels from every country in one place.
 - **Compact channel grid.** Two-column cards on phones with logo tiles and a favorite heart.
 - **Self-cleaning list.** Channels that fail on your device are hidden for 3 days. Backup streams are refreshed daily from public playlists.
 - **Custom player.** Theater mode, zoom, picture-in-picture, full screen, landscape and keyboard shortcuts.

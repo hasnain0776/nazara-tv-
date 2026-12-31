@@ -4,7 +4,7 @@ names=json.load(open('zx_names.json'))
 ZD='/home/claude/haroon07-sys/zepix/data/'
 KEEP=["pk","in","af","ir","sa","bd","lk","np","tr","ae","qa","kw","iq","jo","id","eg","ng","ke","za","ma","dz","et","gh","gb","de","fr","it","es","ru","nl","pl"]
 NEW=[c for c in sorted(names) if c not in KEEP and os.path.exists(ZD+c+'.json')]
-CAP={"in":450}; NEWCAP=80; MAXS=4
+CAP={}; NEWCAP=None; MAXS=4
 PRIO={"News":0,"Drama & Entertainment":1,"Movies":2,"Sports":3,"Kids":4,"Music":5,"General":6,"Religious":7}
 def qh(y):
     m=re.match(r'(\d+)p',y.get('q',''));return int(m.group(1)) if m else 0
@@ -56,6 +56,12 @@ for cc in NEW:
     if rows: out[cc]=rows; st[cc]=len(rows)
 tot=sum(st.values()); multi=sum(1 for v in out.values() for r in v if len(r['s'])+len(r.get('y',[]))>=2)
 print(len(out),'countries',tot,'channels','with 2+ sources:',multi)
+import re as _re
+ex=json.load(open('in_extra.json'))
+have={nk(c['n']) for c in out['in']}
+for e in ex:
+    if nk(e['n']) not in have: out['in'].append(e); st['in']+=1
+BADQ=_re.compile(r'[?&](token|ticket|hdnts|hmac|auth)=',_re.I)
 json.dump(out,open('data.min.json','w'),separators=(',',':'),ensure_ascii=False)
 json.dump({c:[names[c][0],names[c][1]] for c in NEW if c in out},open('newmeta.json','w'),ensure_ascii=False)
 print(st['pk'],st['in'],[ (c,st[c]) for c in NEW[:12]])
