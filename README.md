@@ -63,7 +63,7 @@ Nazara TV is a free live-TV website and Android app with **4,200+ channels from 
 - Plain HTML, CSS and JavaScript in one self-contained `index.html` (channel data included)
 - [hls.js](https://github.com/video-dev/hls.js) for HLS playback, with the native player as a fallback
 - [Capacitor](https://capacitorjs.com) shell for the Android app
-- Netlify for hosting and GitHub Actions for APK builds
+- Netlify for hosting, GitHub Actions for the APK
 
 ## Project layout
 
@@ -77,14 +77,13 @@ tools/                        Stream checker script and public stream candidates
 worker/                       Optional Cloudflare Worker proxy for http-only streams
 ```
 
+## Updating the site
+
+The website is hosted on Netlify and updates automatically. The Android app loads the website, so it gets every update without a new APK.
+
 ## Build the Android APK
 
-The APK is built online with GitHub Actions. No computer setup is needed.
-
-1. Open the **Actions** tab, choose **Build Nazara TV APK**, then **Run workflow**.
-2. When it finishes, download `Nazara-TV.apk` from the run or from **Releases**.
-
-The app loads the website, so site updates reach it without a new APK.
+The APK is only built when you start it yourself: open the **Actions** tab, choose **Build Nazara TV APK**, then **Run workflow**. Download `Nazara-TV.apk` from the run or from **Releases**.
 
 ## Channel data
 
